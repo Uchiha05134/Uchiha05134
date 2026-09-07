@@ -3,6 +3,22 @@
 Mechanical engineer working toward robotics and control systems — kinematics and dynamics,
 closed-loop control, and simulation, moving into ROS 2 and applied robotics.
 
+## Experience
+
+**Atlas Engineering Ltd — Assistant Manager, CAD (Atlas Mold & Die Center)** | Dec 2024 – Oct 2025
+
+- Reverse-engineered and redesigned molds and components for local product development from
+  3D scanner data.
+- Redesigned the resin-sand-casting (RCS) mold for the DGS component of the Honda CD-70 — a
+  16-cavity, 32-insert mold — reverse-engineered from scan data and rebuilt with replaceable
+  inserts to cut maintenance downtime and extend mold life.
+- Oversaw inspection of in-development molds and dies for quality control and design compliance
+  using a 3D scanner.
+- Drafted GD&T mold component drawings to JIS standards for in-house manufacturing.
+
+*(CAD models and drawings from this role are proprietary to Atlas Engineering and are not shared
+here.)*
+
 ## Tech stack
 
 `MATLAB` `Simulink` `Python` `C++` `ROS 2` `ANSYS Fluent` `SolidWorks` `Arduino`
