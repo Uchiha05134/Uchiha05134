@@ -9,21 +9,22 @@
 <header class="top"><div class="w"><div><h1>Tailplane Yaw Control</h1><p>Model identification and PID design for the yaw axis of a wind-tunnel tailplane rig.</p></div><dl class="spec"><div><dt>Course</dt><dd>System Dynamics and Control</dd></div><div><dt>Team</dt><dd>6 people</dd></div><div><dt>Tools</dt><dd>MATLAB, Simulink</dd></div></dl></div></header>
 <main><section class="lab"><div class="w">
 <div class="bench"><div><div class="view"><canvas id="c"></canvas><div class="key"><span><i style="background:#1f5a96"></i>Yaw angle</span><span><i style="background:#c8470f"></i>Commanded angle</span><span><i style="background:#878d94"></i>Without a controller</span></div></div>
-<div class="view" style="margin-top:14px;background:#f1f2f3"><canvas id="t"></canvas></div></div>
+</div>
 <div class="panel"><h3>Controller gains</h3><div class="row" id="pre" style="margin-bottom:16px"><button>No controller</button><button>Proportional only</button><button class="on">Tuned</button></div><div id="s"></div><button class="go" id="play">Replay in slow motion</button></div></div>
 <div class="read"><div><b id="os"></b><span>overshoot</span></div><div><b id="rt"></b><span>rise time, 10 to 90%</span></div><div><b id="st"></b><span>settling time, 2% band</span></div><div><b id="se"></b><span>steady-state error</span></div></div></div></section>
 <div class="w body">
-<div class="two"><div><h2>Model and controller</h2><p>The uncontrolled rig overshot by 30.7% and took 2.85 s to settle after a rudder step. Peak height and peak time from that recording gave a second-order model from rudder angle to yaw angle:</p><p style="font-size:1.2rem;font-weight:500">G(s) = 9.28 / (s² + 2.81s + 15.63)</p><p>We picked gains by root locus, then refined them with Simulink's tuner. The report records 8% overshoot and 1.54 s settling with the tuned controller, inside the 30% limit we were set.</p></div>
-<div><h2>Using the simulation</h2><ul><li>Choose <b>Proportional only</b>. The response is fast but overshoots by 81%, the same figure as in our report.</li><li>Raise the derivative gain slowly from there and watch the ringing disappear.</li><li>Set the integral gain above zero to remove the last bit of steady-state error.</li><li>Move the gust slider. It hits at four seconds, as in our Simulink model.</li></ul></div></div>
-<div class="two"><div><h2>Team and files</h2><p>System Dynamics and Control, GIK Institute. Team: Syed Rayyan Junaid, Hassan Ahmed Khan, S.M. Hamza, Muhammad Ahmed Shakeel, Adam Surti and Mudasir Hassan.</p><div class="row"><a class="btn main" href="https://github.com/Uchiha05134/tailplane-yaw-pid-control">Code and files</a><a class="btn" href="https://github.com/Uchiha05134/tailplane-yaw-pid-control/blob/main/docs/ME464_Tailplane_Yaw_Control_Report.docx">Full report</a></div></div><div><h2>About the simulation</h2><p>The browser integrates the fitted model with the gains you set. The tuned preset uses the gains saved in the project's Simulink file, rounded. The model leaves out sensor noise, rudder limits and the rig's input delay, so the real rig responds more slowly.</p></div></div></div></main>
+<div class="two"><div><h2>Model and controller</h2><p>The uncontrolled rig overshot by 30.7% and took 2.85 s to settle after a rudder step. Peak height and peak time from that recording gave a second-order model from rudder angle to yaw angle:</p><p style="font-size:1.2rem;font-weight:500">G(s) = 9.28 / (s² + 2.81s + 15.63)</p><p>We picked gains by root locus, then refined them with Simulink's tuner. The tuned controller overshoots by 8.03% and settles in 1.54 s, inside the 30% limit we were set.</p></div>
+<div><h2>Using the simulation</h2><ul><li>Choose <b>Proportional only</b>. The response is fast but overshoots by 81%, the same figure as in our report.</li><li>Raise the derivative gain from there to damp the ringing.</li><li>Set the integral gain to zero to see the steady-state error it removes.</li><li>Move the gust slider. It hits at four seconds, as in our Simulink model.</li></ul></div></div>
+<div><h2>Rig and results</h2><div class="gal"><figure><img src="../assets/img/tail_rig.jpg" alt="The two-axis tailplane rig" loading="lazy"><figcaption>The two-axis tailplane rig</figcaption></figure><figure><img src="../assets/img/tail_exp.jpg" alt="Yaw angle recorded on the rig" loading="lazy"><figcaption>Yaw angle recorded on the rig</figcaption></figure><figure><img src="../assets/img/tail_tuned.jpg" alt="Tuned response in Simulink" loading="lazy"><figcaption>Tuned response in Simulink</figcaption></figure></div></div>
+<div class="two"><div><h2>Team and files</h2><p>System Dynamics and Control, GIK Institute. Team: Syed Rayyan Junaid, Hassan Ahmed Khan, S.M. Hamza, Muhammad Ahmed Shakeel, Adam Surti and Mudasir Hassan.</p><div class="row"><a class="btn main" href="https://github.com/Uchiha05134/tailplane-yaw-pid-control">Code and files</a><a class="btn" href="https://github.com/Uchiha05134/tailplane-yaw-pid-control/blob/main/docs/ME464_Tailplane_Yaw_Control_Report.docx">Full report</a></div></div><div><h2>About the simulation</h2><p>The browser integrates the fitted model with the gains you set. The tuned preset uses the gains from the report's tuner results and reproduces its overshoot and settling time. The model leaves out sensor noise, rudder limits and the rig's input delay, so the real rig responds more slowly.</p></div></div></div></main>
 <div class="next"><div class="w"><a href="rpr.html">Previous: RPR Manipulator</a><a href="pneumatic.html">Next: Servo-Pneumatic Position Control</a></div></div>
 <footer><div class="w"><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a><a href="../index.html#projects">All projects</a></div></footer>
 <script type="module">
 
-import {$, sliders, chart, canvas, C, still} from '../assets/lib.js';
+import {$, sliders, chart, C, still} from '../assets/lib.js';
 const END = 8, REF = 10; let data = [], ghost = [], cut = null, open = false;
 function sim(v) { // state-space PID with filtered derivative, integrated by RK4
-  const N = 2000, dt = 1 / 20000, out = []; let x = [0, 0, 0, 0], w = [0, 0]; // y, y', integral, filter
+  const N = 56.63, dt = 1 / 20000, out = []; let x = [0, 0, 0, 0], w = [0, 0]; // y, y', integral, filter
   const f = ([y, d, i, z], g) => { const e = REF - y - g, D = v.kd * N * (e - z), u = open ? REF * 15.63 / 9.28 : v.kp * e + v.ki * i + D; return [d, 9.28 * u - 2.81 * d - 15.63 * y, e, N * (e - z)]; };
   for (let k = 0; k <= END / dt; k++) {
     if (k % 80 === 0) out.push([k * dt, x[0] + w[0]]);
@@ -32,24 +33,15 @@ function sim(v) { // state-space PID with filtered derivative, integrated by RK4
     x = x.map((q, i) => q + (a[i] + 2 * b[i] + 2 * c[i] + d[i]) * dt / 6);
   } return out;
 }
-const v = sliders($('#s'), [['kp', 'Proportional gain', 0, 120, .1, 88.1], ['ki', 'Integral gain', 0, 200, 1, 0], ['kd', 'Derivative gain', 0, 25, .1, 19], ['gust', 'Gust at 4 s', 0, 20, 1, 8, '°']], (v, id) => { if (id && id !== 'gust') { open = false; mark(-1); } run(); });
+const v = sliders($('#s'), [['kp', 'Proportional gain', 0, 60, .01, 6.29], ['ki', 'Integral gain', 0, 60, .01, 11.11], ['kd', 'Derivative gain', 0, 3, .001, .798], ['gust', 'Gust at 4 s', 0, 20, 1, 8, '°']], (v, id) => { if (id && id !== 'gust') { open = false; mark(-1); } run(); });
 const plot = chart($('#c'), .46, () => { const hi = Math.max(14, ...data.map(d => d[1])) * 1.06; return {x: [0, END], y: [0, hi], xl: 'Time (s)', yl: 'Yaw angle (degrees)', lines: [{p: ghost, c: C.grey, w: 1.8}, {p: [[0, REF], [END, REF]], c: C.mark, w: 1.5, dash: [7, 5]}, {p: cut == null ? data : data.slice(0, cut), c: C.main}]}; });
-const plane = canvas($('#t'), .27, (g, w, h) => {
-  const a = (data[cut == null ? data.length - 1 : Math.min(cut, data.length - 1)] || [0, 0])[1] * Math.PI / 180, s = Math.min(h / 150, w / 250);
-  g.translate(w / 2, h / 2); g.save(); g.rotate(-REF * Math.PI / 180); g.strokeStyle = C.mark; g.setLineDash([8, 6]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(-w, 0); g.lineTo(w, 0); g.stroke(); g.restore(); g.setLineDash([]);
-  g.save(); g.rotate(-a); g.scale(s, s); g.fillStyle = '#fff'; g.strokeStyle = C.ink; g.lineWidth = 1.8;
-  const shape = p => { g.beginPath(); p.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](...q)); g.closePath(); g.fill(); g.stroke(); };
-  shape([[-14, 0], [-34, -58], [-10, -58], [30, 0], [-10, 58], [-34, 58]]); shape([[-92, 0], [-106, -28], [-92, -28], [-68, 0], [-92, 28], [-106, 28]]);
-  g.beginPath(); g.moveTo(104, 0); g.bezierCurveTo(92, -11, 60, -10, 20, -10); g.lineTo(-100, -4); g.lineTo(-100, 4); g.lineTo(20, 10); g.bezierCurveTo(60, 10, 92, 11, 104, 0); g.fill(); g.stroke(); g.fillStyle = C.mark; g.fillRect(-108, -2.2, 34, 4.4); g.restore(); g.translate(-w / 2, -h / 2);
-  g.font = '15px Barlow,sans-serif'; g.fillStyle = C.ink; g.fillText('Seen from above', 12, 22);
-});
 function run() {
   data = sim(v); cut = null; const A = data.filter(d => d[0] < 4), end = A[A.length - 1][1], pk = Math.max(...A.map(d => d[1])), wild = !isFinite(pk) || pk > 1e3 || Math.abs(end) < .01;
   const t = f => (A.find(d => d[1] >= end * f) || [NaN])[0]; let s = 0; for (const d of A) if (Math.abs(d[1] - end) > Math.abs(end) * .02) s = d[0];
-  $('#os').textContent = wild ? 'n/a' : Math.max(0, (pk / end - 1) * 100).toFixed(1) + '%'; $('#rt').textContent = wild ? 'n/a' : (t(.9) - t(.1)).toFixed(3) + ' s'; $('#st').textContent = wild ? 'n/a' : s > 3.8 ? 'over 4 s' : s.toFixed(2) + ' s'; $('#se').textContent = wild ? 'n/a' : (REF - end).toFixed(2) + '°'; plot(); plane();
+  $('#os').textContent = wild ? 'n/a' : Math.max(0, (pk / end - 1) * 100).toFixed(1) + '%'; $('#rt').textContent = wild ? 'n/a' : (t(.9) - t(.1)).toFixed(3) + ' s'; $('#st').textContent = wild ? 'n/a' : s > 3.8 ? 'over 4 s' : s.toFixed(2) + ' s'; $('#se').textContent = wild ? 'n/a' : (REF - end).toFixed(2) + '°'; plot();
 }
 const B = [...$('#pre').children], mark = i => B.forEach((b, j) => b.classList.toggle('on', i === j));
-B[0].onclick = () => { v.set({kp: 0, ki: 0, kd: 0}); open = true; mark(0); run(); }; B[1].onclick = () => { open = false; v.set({kp: 46.3, ki: 0, kd: 0}); mark(1); }; B[2].onclick = () => { open = false; v.set({kp: 88.1, ki: 0, kd: 19}); mark(2); };
-let id; $('#play').onclick = () => { cancelAnimationFrame(id); if (still) return run(); const t0 = performance.now(); const f = t => { cut = Math.floor((t - t0) / 1000 / 1.5 / END * data.length * 1); if (cut >= data.length) cut = null; plot(); plane(); if (cut != null) id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); };
+B[0].onclick = () => { v.set({kp: 0, ki: 0, kd: 0}); open = true; mark(0); run(); }; B[1].onclick = () => { open = false; v.set({kp: 46.3, ki: 0, kd: 0}); mark(1); }; B[2].onclick = () => { open = false; v.set({kp: 6.29, ki: 11.11, kd: .798}); mark(2); };
+let id; $('#play').onclick = () => { cancelAnimationFrame(id); if (still) return run(); const t0 = performance.now(); const f = t => { cut = Math.floor((t - t0) / 1000 / 1.5 / END * data.length * 1); if (cut >= data.length) cut = null; plot(); if (cut != null) id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); };
 open = true; ghost = sim({kp: 0, ki: 0, kd: 0, gust: 0}); open = false; run();
 </script></body></html>

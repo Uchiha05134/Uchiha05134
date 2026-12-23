@@ -1,6 +1,6 @@
 # Muhammad Ahmed Shakeel
 
-<a href="https://uchiha05134.github.io/Uchiha05134/"><img src="images/arm.gif" width="100%" alt="A 3D robot arm following the pointer on my portfolio site"></a>
+<a href="https://uchiha05134.github.io/Uchiha05134/"><img src="images/arm.gif" width="100%" alt="The 6-DOF arm from my final-year project moving in the lab"></a>
 
 Mechanical engineer studying robotics and autonomous systems at Arizona State University.
 
@@ -25,7 +25,7 @@ Each project page has an interactive simulation, with the code and report linked
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="https://uchiha05134.github.io/Uchiha05134/projects/car-drag.html"><img src="images/car-drag.jpg" alt="Car drag study demo"></a><br><b><a href="https://uchiha05134.github.io/Uchiha05134/projects/car-drag.html">CFD Comparison of Car Bodies</a></b><br>Drag on a 1930s-style car, a Tesla Model S and an open-wheel racer under identical solver settings, each scaled to 5 m long.<br><a href="https://github.com/Uchiha05134/cfd-car-aerodynamics-comparison">Code and files</a></td>
-<td width="50%" valign="top"><a href="https://uchiha05134.github.io/Uchiha05134/projects/mochi.html"><img src="images/mochi.jpg" alt="Mochi, an ESP32 pet demo"></a><br><b><a href="https://uchiha05134.github.io/Uchiha05134/projects/mochi.html">ESP32 Virtual Pet</a></b><br>Firmware for a handheld pet that talks to a language model over Wi-Fi. In progress.<br><a href="esp32-ai-pet">Code and files</a></td>
+<td width="50%" valign="top"><b><a href="https://uchiha05134.github.io/Uchiha05134/projects/mochi.html">ESP32 Virtual Pet</a></b><br>Firmware for a handheld pet that talks to a language model over Wi-Fi. In progress.<br><a href="esp32-ai-pet">Code and files</a></td>
 </tr>
 </table>
 

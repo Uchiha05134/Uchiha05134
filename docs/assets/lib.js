@@ -20,12 +20,12 @@ export function sliders(box, defs, fn) {
 }
 
 // Canvas set up for sharp drawing at its CSS size. draw(ctx,w,h) runs on every resize.
-export function canvas(el, ratio, draw) {
+export function canvas(el, ratio, draw, fixed) {
   const g = el.getContext('2d'); let w = 0, h = 0;
   const paint = () => { if (!w) return; g.clearRect(0, 0, w, h); draw(g, w, h); };
   new ResizeObserver(() => {
     const nw = el.clientWidth; if (!nw || nw === w) return;
-    const k = Math.min(devicePixelRatio || 1, 2); w = nw; h = Math.round(w * (w < 520 ? Math.max(ratio, .72) : ratio));
+    const k = Math.min(devicePixelRatio || 1, 2); w = nw; h = Math.round(w * (w < 520 && !fixed ? Math.max(ratio, .72) : ratio));
     el.style.height = h + 'px'; el.width = w * k; el.height = h * k; g.setTransform(k, 0, 0, k, 0, 0); paint();
   }).observe(el);
   return paint;

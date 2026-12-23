@@ -17,7 +17,8 @@
 <div class="two"><div><h2>My contribution</h2><p>Three of us built this under Prof. Dr. Wasim Ahmed Khan. My named areas in the report are the <b>motor torque calculations and stress analysis</b>, and the <b>code interpretation, including the workspace definition</b>. Muhammad Taha Khan led CAD and gear selection. Sheikh Abdul Basit led the D-H table and documentation.</p><div class="row"><a class="btn main" href="https://github.com/Uchiha05134/cobot-6dof-arm-mecanum-rrt-navigation">Code and files</a><a class="btn" href="https://github.com/Uchiha05134/cobot-6dof-arm-mecanum-rrt-navigation/blob/main/docs/FYP_Report_Operation_of_Collaborative_Robot.pdf">Full report</a><a class="btn" href="https://github.com/Uchiha05134/cobot-6dof-arm-mecanum-rrt-navigation/blob/main/docs/FYP_Poster.pdf">Poster</a></div></div>
 <div><h2>Results</h2><ul><li>Peak stress of 57 MPa under a 5 kg payload, against a yield strength of 227.5 MPa.</li><li>1.8 mm maximum displacement at full load.</li><li>Required joint torques of 56, 32, 14.5 and 11 Nm, which set the motor and gear choices.</li><li>All six arm joints and four base motors ran together in testing.</li></ul></div></div>
 <div class="two"><figure><video src="../assets/img/arm.mp4" controls muted loop playsinline preload="metadata" aria-label="The aluminium arm moving in the lab"></video><figcaption>The finished arm moving in the lab.</figcaption></figure><figure><img src="../assets/img/cobot_lab.jpg" alt="The robot arm mounted on its base with lidar sensors labelled" loading="lazy"><figcaption>An earlier build of the lab robot, showing the arm and lidar positions.</figcaption></figure></div>
-<div class="two"><figure><video src="../assets/img/base.mp4" controls muted loop playsinline preload="metadata" style="max-height:620px" aria-label="The mobile base driving across the lab floor"></video><figcaption>The complete robot driving on the lab floor.</figcaption></figure><div><h2>Limitations</h2><p>The locally made gears had noticeable backlash, because commercial reducers were outside the budget. The real base also drifted from the path MATLAB computed for it. Full SLAM was the next step and was not completed.</p><h2 style="margin-top:32px">About the simulation</h2><p>The arm uses the link lengths, D-H rows and joint limits from <code>workspace_definition.m</code>. The shapes are simplified. The planner is a browser version of <code>rrt_path_planning.m</code>: best of ten RRT searches, then pure pursuit with a 0.25 m look-ahead. It joins points with straight lines where the original uses Dubins curves. The floor plan is redrawn from our project video.</p></div></div></div></main>
+<div><h2>Analysis and hardware</h2><div class="gal"><figure><img src="../assets/img/cobot_stress.jpg" alt="Stress under the 5 kg payload" loading="lazy"><figcaption>Stress under the 5 kg payload</figcaption></figure><figure><img src="../assets/img/cobot_disp.jpg" alt="Displacement, 1.8 mm at the hand" loading="lazy"><figcaption>Displacement, 1.8 mm at the hand</figcaption></figure><figure><img src="../assets/img/cobot_workspace.jpg" alt="Reachable workspace, 4,000 sampled poses" loading="lazy"><figcaption>Reachable workspace, 4,000 sampled poses</figcaption></figure><figure><img src="../assets/img/cobot_gears.jpg" alt="Machined steel gears inside the arm" loading="lazy"><figcaption>Machined steel gears inside the arm</figcaption></figure><figure><img src="../assets/img/cobot_encoder.jpg" alt="Encoder mount on a mecanum wheel" loading="lazy"><figcaption>Encoder mount on a mecanum wheel</figcaption></figure><figure><img src="../assets/img/cobot_rrt.jpg" alt="Our original RRT result in MATLAB" loading="lazy"><figcaption>Our original RRT result in MATLAB</figcaption></figure></div></div>
+<div class="two"><figure><video src="../assets/img/base.mp4" controls muted loop playsinline preload="metadata" style="max-height:620px" aria-label="The mobile base driving across the lab floor"></video><figcaption>The complete robot driving on the lab floor.</figcaption></figure><div><h2>Limitations</h2><p>The locally made gears had noticeable backlash, because commercial reducers were outside the budget. The real base also drifted from the path MATLAB computed for it. Full SLAM was the next step and was not completed.</p><h2 style="margin-top:32px">About the simulation</h2><p>The arm uses the link lengths, D-H rows and joint limits from <code>workspace_definition.m</code>. The shapes are simplified. The planner is a browser version of <code>rrt_path_planning.m</code>: best of ten RRT searches, then pure pursuit with a 0.25 m look-ahead. It joins points with straight lines where the original uses Dubins curves. The floor plan is the occupancy map from our report.</p></div></div></div></main>
 <div class="next"><div class="w"><a href="mochi.html">Previous: ESP32 Virtual Pet</a><a href="rpr.html">Next: RPR Manipulator</a></div></div>
 <footer><div class="w"><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a><a href="../index.html#projects">All projects</a></div></footer>
 <script type="module">
@@ -50,13 +51,13 @@ import {stage, floor, makeArm} from '../assets/arm.js';
   $('#home').onclick = () => { v.set(Object.fromEntries(home.map((d, i) => ['j' + i, d]))); };
   draw(); S.loop(() => { if (drag) { ik(q, [ball.position.x, ball.position.y, ball.position.z - arm.H], 5); draw(true); sync(); } });
 }
-{ // ---- RRT planner. Obstacles in metres, scaled from the map in the project video.
-  const W = [.7, 0, 16.2, 8.9], base = [[38,290,196,457],[456,365,485,395],[570,340,611,395],[697,308,751,395],[837,351,884,395],[928,290,1096,465],[440,487,502,528],[575,454,856,618],[878,487,957,545],[104,807,244,890],[308,807,511,892],[575,807,717,888],[1005,716,1090,848]]
-    .map(([a, b, c, d]) => [(a - 905) / 75 + 13, (885 - d) / 77 + .5, (c - 905) / 75 + 13, (885 - b) / 77 + .5]);
-  let mine = [], start = [13, .5], goal = [5, 8], tree = [], path = [], run = [], bot = null, grow = 0, timer = 0, sketch = null, held = null;
+{ // ---- RRT planner on the project's own occupancy map (1250 x 754 px, 82.9 px per metre)
+  const W = [0, 0, 1250 / 82.9, 754 / 82.9], base = [[47,47,171,179],[1014,47,189,188],[763,66,58,93],[626,101,43,58],[915,112,51,47],[501,128,31,31],[630,222,306,177],[484,259,66,43],[960,259,85,62],[1098,506,81,142],[118,605,152,88],[341,605,220,90],[631,605,154,87]]
+    .map(([x, y, w, h]) => [x / 82.9, (754 - y - h) / 82.9, (x + w) / 82.9, (754 - y) / 82.9]), map = new Image();
+  let mine = [], start = [12, .8], goal = [3.7, 8.4], tree = [], path = [], run = [], bot = null, grow = 0, timer = 0, sketch = null, held = null;
   const pad = .3, cv = $('#m'), v = sliders($('#r'), [['step', 'Longest branch', .5, 5, .5, 3, ' m'], ['tries', 'Searches to compare', 1, 10, 1, 10], ['look', 'Look-ahead distance', .1, 1.5, .05, .25, ' m']], () => {});
   let k = 1; const X = x => (x - W[0]) * k, Y = y => (W[3] - y) * k;
-  const bad = (x, y) => x < W[0] + pad || x > W[2] - pad || y < W[1] + pad || y > W[3] - pad || [...base, ...mine].some(o => x > o[0] - pad && x < o[2] + pad && y > o[1] - pad && y < o[3] + pad);
+  const bad = (x, y) => x < W[0] + pad + .2 || x > W[2] - pad - .2 || y < W[1] + pad + .2 || y > W[3] - pad - .2 || [...base, ...mine].some(o => x > o[0] - pad && x < o[2] + pad && y > o[1] - pad && y < o[3] + pad);
   const free = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(d / .1); for (let i = 0; i <= n; i++) if (bad(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false; return true; };
   function rrt() {
     const N = [[...start, -1]];
@@ -82,16 +83,14 @@ import {stage, floor, makeArm} from '../assets/arm.js';
     } return out;
   }
   const paint = canvas(cv, (W[3] - W[1]) / (W[2] - W[0]), (g, w, h) => {
-    k = w / (W[2] - W[0]); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
-    g.fillStyle = C.ink; for (const o of base) g.fillRect(X(o[0]), Y(o[3]), (o[2] - o[0]) * k, (o[3] - o[1]) * k);
+    k = w / (W[2] - W[0]); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); if (map.complete && map.naturalWidth) g.drawImage(map, 0, 0, w, h);
     g.fillStyle = C.grey; for (const o of [...mine, ...(sketch ? [sketch] : [])]) g.fillRect(X(Math.min(o[0], o[2])), Y(Math.max(o[1], o[3])), Math.abs(o[2] - o[0]) * k, Math.abs(o[3] - o[1]) * k);
-    g.strokeStyle = C.ink; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6);
     g.strokeStyle = C.light; g.lineWidth = 1; g.beginPath(); for (const n of tree.slice(1, grow)) { const p = tree[n[2]]; g.moveTo(X(p[0]), Y(p[1])); g.lineTo(X(n[0]), Y(n[1])); } g.stroke();
     const line = (P, c, lw, dash = []) => { g.strokeStyle = c; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); P.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); g.stroke(); g.setLineDash([]); };
     if (grow >= tree.length && path.length) { line(path, C.mark, 3, [9, 6]); line(run.slice(0, bot + 1), C.ink, 2.5); }
     g.font = '600 15px Barlow,sans-serif'; for (const [p, c, t] of [[start, C.main, 'Start'], [goal, C.mark, 'Goal']]) { g.fillStyle = c; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 9, 0, 7); g.fill(); const tw = g.measureText(t).width + 8; g.fillStyle = '#fff'; g.fillRect(X(p[0]) + 11, Y(p[1]) - 10, tw, 19); g.fillStyle = c; g.fillText(t, X(p[0]) + 15, Y(p[1]) + 5); }
     if (run.length && bot != null) { const b = run[Math.min(bot, run.length - 1)]; g.save(); g.translate(X(b[0]), Y(b[1])); g.rotate(-b[2]); g.fillStyle = C.main; g.fillRect(-.3 * k, -.22 * k, .6 * k, .44 * k); g.fillStyle = '#6f9cc9'; g.fillRect(.12 * k, -.22 * k, .18 * k, .44 * k); g.restore(); }
-  });
+  }, true);
   function plan() {
     cancelAnimationFrame(timer); let best = null, seen = null; for (let i = 0; i < v.tries; i++) { const a = rrt(); if (a.P ? !best || a.L < best.L : !seen) a.P ? best = a : seen = a; }
     const b = best || seen; tree = b.N; path = b.P || []; run = path.length > 1 ? drive(path, v.look) : []; grow = 0; bot = null;
@@ -104,6 +103,6 @@ import {stage, floor, makeArm} from '../assets/arm.js';
   cv.addEventListener('pointermove', e => { const p = pt(e); if (held) { if (!bad(...p)) { held[0] = p[0]; held[1] = p[1]; } paint(); } else if (sketch) { sketch[2] = p[0]; sketch[3] = p[1]; paint(); } });
   cv.addEventListener('pointerup', () => { if (sketch) { const o = [Math.min(sketch[0], sketch[2]), Math.min(sketch[1], sketch[3]), Math.max(sketch[0], sketch[2]), Math.max(sketch[1], sketch[3])]; sketch = null; if (o[2] - o[0] > .15 && o[3] - o[1] > .15) { mine.push(o); if (bad(...start) || bad(...goal)) mine.pop(); } } held = null; plan(); });
   $('#plan').onclick = plan; $('#clear').onclick = () => { mine = []; plan(); };
-  start[1] = .5; plan();
+  map.onload = () => paint(); map.src = '../assets/img/lab_map.png'; plan();
 }
 </script></body></html>

@@ -32,8 +32,9 @@ input[type=text]{font:400 1rem "Libre Franklin",Arial,sans-serif;min-height:44px
 .body{padding:56px 0;display:grid;gap:52px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
 .two h2,.body h2{margin-bottom:14px}ul{padding-left:1.1em;margin:0}li{margin-bottom:.5em;max-width:66ch}
 figure{margin:0}figcaption{font-size:.95rem;color:var(--soft);margin-top:8px}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:18px}.gal img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border:1px solid var(--line)}
 .next{border-top:1px solid var(--line);padding:18px 0}.next .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 30px}.next a{padding:8px 0}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;padding:10px 14px;font-size:.95rem}.key i{display:inline-block;width:20px;height:4px;margin-right:7px;vertical-align:middle}
-@media(max-width:600px){.nav .w{gap:0 22px}.nav a:first-child{flex-basis:100%;padding-bottom:0}}
+@media(max-width:600px){.gal{grid-template-columns:minmax(0,1fr)}.nav .w{gap:0 22px}.nav a:first-child{flex-basis:100%;padding-bottom:0}}
 @media(max-width:880px){.bench,.two,.top .w{grid-template-columns:minmax(0,1fr)}.v3{height:58vh}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
