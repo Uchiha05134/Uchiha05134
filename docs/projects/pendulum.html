@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rotary Inverted Pendulum - Ahmed Shakeel</title>
+<meta name="description" content="Rotary inverted pendulum project: interactive 3D simulation with energy swing-up, LQR balance and adjustable friction, plus the hardware results. By Ahmed Shakeel."><meta name="claude:search" content="Rotary inverted pendulum project: interactive 3D simulation with energy swing-up, LQR balance and adjustable friction, plus the hardware results. By Ahmed Shakeel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231d1f21'/%3E%3Cpath d='M9 26V14l11-6 5 6' fill='none' stroke='%23e2621b' stroke-width='4'/%3E%3Ccircle cx='25' cy='15' r='3' fill='%23ffffff'/%3E%3C/svg%3E"><link rel="stylesheet" href="../assets/style.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three.min.js"}}</script>
+</head><body>
+<nav class="nav"><div class="w"><a href="../index.html">Ahmed Shakeel</a><a href="../index.html#projects">Projects</a><a href="../index.html#experience">Experience</a><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a></div></nav>
+<header class="top"><div class="w"><div><h1>Rotary Inverted Pendulum</h1><p>A Furuta pendulum rig that balances itself upright, with our own dynamic model, controllers and Arduino firmware.</p></div><dl class="spec"><div><dt>Course</dt><dd>RAS 550 Mechatronic Systems, ASU</dd></div><div><dt>Team</dt><dd>2 people, with Emily Sanders</dd></div><div><dt>Date</dt><dd>October to December 2026</dd></div><div><dt>Tools</dt><dd>MATLAB, Simulink, Simscape, Arduino</dd></div></dl></div></header>
+<main><section class="lab"><div class="w">
+<div class="bench"><div><div class="view"><div class="v3" id="v"></div></div><div class="view" style="margin-top:14px"><canvas id="c"></canvas><div class="key"><span><i style="background:#1f5a96"></i>Pendulum angle from hanging</span><span><i style="background:#c8470f"></i>Upright</span></div></div></div>
+<div class="panel"><h3>Swing-up and balance</h3><div class="row" style="margin-bottom:16px"><button class="go" id="swing">Swing up from hanging</button><button id="top">Start near upright</button><button id="kick">Kick it</button></div><div id="s"></div><p class="note" id="msg" aria-live="polite"></p></div></div>
+<div class="read"><div><b id="ang"></b><span>angle from hanging</span></div><div><b id="best"></b><span>highest point reached</span></div><div><b id="arm"></b><span>arm angle</span></div><div><b id="mode"></b><span>active controller</span></div></div></div></section>
+<div class="w body">
+<div class="two"><div><h2>How it works</h2><p>A stepper motor turns a horizontal arm, and a pendulum hangs freely from its end. There is one motor and two moving parts, so the pendulum can only be steered by moving the arm under it.</p><p>We derived the equations of motion with the Lagrange method, using arm acceleration as the input because a stepper sets the motion directly. One controller pumps energy into the swing. Within 30 degrees of upright, an LQR takes over and balances it. An Arduino Uno runs the loop at 200 Hz.</p></div>
+<div><h2>Results</h2><ul><li>The rig balances upright on the hardware when started by hand.</li><li>In simulation it swings up in about 2 s, and the predicted swing period of 0.50 s matched the Simscape model at 0.502 s.</li><li>On the hardware, swing-up reaches about 120 to 135 degrees but not the top.</li><li>Parts cost $101.72.</li></ul></div></div>
+<div class="two"><div><h2>Why the swing-up stops short</h2><p>The real pivot has more friction than the model assumed. A simulation with about four times the reference friction stalls at 133 degrees, like the rig. Raising the gains does not help, because the arm reaches its speed or angle limit first. The next steps are to measure the friction and then reduce it or design a stronger swing-up.</p></div>
+<div><h2>What we built on</h2><p>The printed parts and wiring come from the open-source <a href="https://github.com/ferrolho/rotary-inverted-pendulum">ferrolho/rotary-inverted-pendulum</a> design. The model, controllers, simulations, firmware and testing are our own work.</p></div></div>
+<div><h2>Hardware and simulation</h2><div class="gal"><figure><img src="../assets/img/pend_rig.jpg" alt="The rig balancing on the desk" loading="lazy"><figcaption>The rig balancing on the desk</figcaption></figure><figure><img src="../assets/img/pend_cad.jpg" alt="CAD model of the rig" loading="lazy"><figcaption>CAD model of the rig</figcaption></figure><figure><img src="../assets/img/pend_swing.jpg" alt="Our simulation with and without friction" loading="lazy"><figcaption>Our simulation with and without friction</figcaption></figure></div></div>
+<div><h2>About the simulation</h2><p>It uses the project's masses, lengths and inertias, the same equation of motion, and LQR gains computed from the design weights in our MATLAB script. The swing-up gains and limits here were chosen to match the reported behaviour, so they are not the firmware values.</p></div></div></main>
+<div class="next"><div class="w"><a href="mochi.html">Previous: ESP32 Virtual Pet</a><a href="quadrotor.html">Next: Quadrotor: PID vs Reinforcement Learning</a></div></div>
+<footer><div class="w"><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a><a href="../index.html#projects">All projects</a></div></footer>
+<script type="module">
+
+import {$, sliders, chart, C} from '../assets/lib.js';
+import {stage, floor} from '../assets/arm.js';
+const m = .014, l = .051, g = 9.81, L0 = .062, Jp = 8.06e-6 + m * l * l, b = m * L0 * l, K = [-20, -634.69, -11.681, -47.331], PI = Math.PI;
+let x = [0, PI - .09, 0, 0], u = 0, t = 0, best = 0, bal = false, hist = [], push = 0;
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clip = (v, a) => Math.max(-a, Math.min(a, v)), deg = 180 / PI;
+const v = sliders($('#s'), [['fr', 'Pivot friction', 0, 6, .5, 0, ' ×10⁻⁵'], ['sp', 'Playback speed', .1, 1, .1, .5, '×']], (v, id) => { if (id === 'fr') hang(); });
+function control() { const th = wrap(x[1]); bal = Math.abs(th) < PI / 6 && Math.abs(x[3]) < 8;
+  if (bal) u = clip(-(K[0] * wrap(x[0]) + K[1] * th + K[2] * x[2] + K[3] * x[3]), 60);
+  else { const E = .5 * Jp * x[3] ** 2 + m * g * l * (Math.cos(x[1]) - 1); u = clip(clip(1e5 * E * x[3] * Math.cos(x[1]), 28) - 14 * x[0] - 3 * x[2], 28); } }
+const f = x => { const s = Math.sin(x[1]), c = Math.cos(x[1]); return [x[2], x[3], u, (m * g * l * s + Jp * x[2] ** 2 * s * c - b * c * u - v.fr * 1e-5 * x[3] + push) / Jp]; };
+function step(n) { const h = .001; if (n % 5 === 0) control(); const add = (d, k) => x.map((q, i) => q + d[i] * k), a = f(x), c = f(add(a, h / 2)), d = f(add(c, h / 2)), e = f(add(d, h)); x = x.map((q, i) => q + (a[i] + 2 * c[i] + 2 * d[i] + e[i]) * h / 6); x[2] = clip(x[2], 12); t += h; }
+const S = stage($('#v'), {pos: [215, -245, 190], look: [0, 0, 78], zoom: false}), T = S.THREE; floor(S, 120);
+const mat = c => new T.MeshStandardMaterial({color: c, roughness: .55, metalness: .1}), blue = mat(0x23479c), add = (o, p) => { o.castShadow = o.receiveShadow = true; (p || S.scene).add(o); return o; };
+const base = add(new T.Mesh(new T.BoxGeometry(84, 84, 70), blue)); base.position.z = 35;
+const arm = new T.Group(); arm.position.z = 84; S.scene.add(arm); const body = add(new T.Mesh(new T.BoxGeometry(76, 28, 24), blue), arm); body.position.x = 18;
+const pen = new T.Group(); pen.position.x = 62; arm.add(pen); const hub = add(new T.Mesh(new T.CylinderGeometry(9, 9, 12, 32), mat(0xc8470f)), pen); hub.rotation.z = PI / 2; const rod = add(new T.Mesh(new T.BoxGeometry(6, 7, 60), mat(0xc8470f)), pen); rod.position.z = 32; const tip = add(new T.Mesh(new T.CylinderGeometry(15, 15, 7, 40), mat(0xc8470f)), pen); tip.rotation.z = PI / 2; tip.position.z = 68;
+const plot = chart($('#c'), .32, () => ({x: [Math.max(0, t - 8), Math.max(8, t)], y: [0, 190], xl: 'Time (s)', yl: 'Angle from hanging (degrees)', lines: [{p: [[0, 180], [1e5, 180]], c: C.mark, w: 1.5, dash: [7, 5]}, {p: hist, c: C.main}]}));
+const reset = (th, msg) => { x = [0, th, 0, 0]; t = 0; u = 0; best = 0; hist = []; push = 0; $('#msg').textContent = msg; };
+const hang = () => reset(PI - .09, v.fr >= 4 ? 'With this much friction the swing levels off below the top, as on the real rig.' : 'Each swing adds energy until the pendulum is close enough to catch.');
+$('#swing').onclick = hang; $('#top').onclick = () => reset(10 / deg, 'Released 10 degrees from upright.'); $('#kick').onclick = () => { push = 4e-3; setTimeout(() => push = 0, 60); };
+let last = 0, txt = 0, n = 0; S.loop(T0 => { const dt = Math.min(.05, (T0 - last) / 1000 || 0) * v.sp; last = T0; for (let i = 0; i < dt * 1000; i++) step(n++); const a = 180 - Math.abs(wrap(x[1])) * deg; best = Math.max(best, a); hist.push([t, a]); while (hist.length && hist[0][0] < t - 8.2) hist.shift(); arm.rotation.z = x[0]; pen.rotation.x = x[1]; plot();
+  if (T0 - txt > 100) { txt = T0; $('#ang').textContent = a.toFixed(0) + '°'; $('#best').textContent = best.toFixed(0) + '°'; $('#arm').textContent = (x[0] * deg).toFixed(0) + '°'; $('#mode').textContent = bal ? 'LQR balance' : 'Swing-up'; } }); hang();
+</script></body></html>
