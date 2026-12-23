@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System Identification and PID Tuning - Ahmed Shakeel</title>
+<meta name="description" content="Interactive system identification: fit a discrete model to noisy plant data with least squares in the browser, then tune a PID controller. Individual project by Ahmed Shakeel."><meta name="claude:search" content="Interactive system identification: fit a discrete model to noisy plant data with least squares in the browser, then tune a PID controller. Individual project by Ahmed Shakeel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231d1f21'/%3E%3Cpath d='M9 26V14l11-6 5 6' fill='none' stroke='%23e2621b' stroke-width='4'/%3E%3Ccircle cx='25' cy='15' r='3' fill='%23ffffff'/%3E%3C/svg%3E"><link rel="stylesheet" href="../assets/style.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three.min.js"}}</script>
+</head><body>
+<nav class="nav"><div class="w"><a href="../index.html">Ahmed Shakeel</a><a href="../index.html#projects">Projects</a><a href="../index.html#experience">Experience</a><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a></div></nav>
+<header class="top"><div class="w"><div><h1>System Identification and PID Tuning</h1><p>Least-squares model estimation from logged plant data, followed by Ziegler-Nichols PID tuning.</p></div><dl class="spec"><div><dt>Course</dt><dd>Industrial Process Control</dd></div><div><dt>Team</dt><dd>Individual</dd></div><div><dt>Tools</dt><dd>MATLAB, Simulink</dd></div></dl></div></header>
+<main><section class="lab"><div class="w">
+<div class="bench"><div class="view"><canvas id="c"></canvas><div class="key"><span><i style="background:#878d94"></i>Measured output</span><span><i style="background:#c8470f"></i>Fitted model, run on its own</span></div></div>
+<div class="panel"><h3>Model estimation</h3><p>Choose what to feed the plant and how noisy the sensor is.</p><div class="row" id="in" style="margin-bottom:14px"><button>Step input</button><button class="on">Varied input</button></div><div id="s"></div><button id="again">Take new measurements</button></div></div>
+<div class="read"><div><b id="a1"></b><span>a₁, memory of the last output</span></div><div><b id="b0"></b><span>b₀, effect of the input now</span></div><div><b id="b1"></b><span>b₁, effect of the last input</span></div><div><b id="fit"></b><span>of the output explained</span></div></div>
+<div class="bench" style="margin-top:44px"><div class="view"><canvas id="p"></canvas><div class="key"><span><i style="background:#1f5a96"></i>Closed-loop output</span><span><i style="background:#c8470f"></i>Set point</span></div></div>
+<div class="panel"><h3>PID control</h3><p>It opens on the Ziegler-Nichols gains from the project.</p><div id="r"></div><button id="zn">Back to project gains</button><p class="note" id="msg" aria-live="polite" style="margin-top:12px"></p></div></div></div></section>
+<div class="w body">
+<div class="two"><div><h2>My contribution</h2><ul><li>Logged the plant's step response in Simulink.</li><li>Built the regressor matrix and solved the normal equations for a discrete model with one output lag and two input terms, sampled at 100 Hz.</li><li>Converted the result to continuous time with the Tustin approximation.</li><li>Tuned a PID controller with Ziegler-Nichols rules, giving Kp = 6, Ki = 40 and Kd = 0.225. The tuning trades speed for no overshoot.</li></ul></div>
+<div><h2>Input choice and noise</h2><p>A step input is constant after the first sample, so the current and previous inputs are identical. The data then cannot tell b₀ from b₁, which is why the project's script adds a small regularisation term. With the noise at zero, compare the two inputs: the step splits the effect evenly between them, and the varied input shows how it really divides.</p><p>Turn the noise up as well. Least squares then underestimates a₁, because the noisy output is also one of its inputs.</p></div></div>
+<div class="two"><div><h2>Files</h2><p>Industrial Process Control, GIK Institute. Individual project.</p><div class="row"><a class="btn main" href="https://github.com/Uchiha05134/ipc-system-id-pid-tuning">Code and files</a><a class="btn" href="https://github.com/Uchiha05134/ipc-system-id-pid-tuning/blob/main/docs/EE452_Project_Report.pdf">Full report</a></div></div><div><h2>About the simulation</h2><p>The browser simulates the transfer function in the project's Simulink file, 1 / (s² + 32s + 60), and runs the same regression on fresh samples each time. Your numbers will differ from the report because the input data differs.</p></div></div></div></main>
+<div class="next"><div class="w"><a href="pneumatic.html">Previous: Servo-Pneumatic Position Control</a><a href="car-drag.html">Next: CFD Comparison of Car Bodies</a></div></div>
+<footer><div class="w"><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a><a href="../index.html#projects">All projects</a></div></footer>
+<script type="module">
+
+import {$, sliders, chart, C} from '../assets/lib.js';
+let varied = true, raw = [], fit = [], seed = 1;
+const v = sliders($('#s'), [['noise', 'Sensor noise', 0, 20, 1, 1, '%']], () => ident());
+const top = chart($('#c'), .46, () => { const a = raw.map(p => p[1]), lo = Math.min(...a), hi = Math.max(...a), k = (hi - lo) * .08; return {x: [0, 10], y: [lo - k, hi + k], xl: 'Time (s)', yl: 'Output', lines: [{p: raw, c: C.grey, w: 2}, {p: fit, c: C.mark, w: 2.5}]}; });
+const rnd = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; }, gauss = () => Math.sqrt(-2 * Math.log(rnd())) * Math.cos(6.2832 * rnd());
+function ident() {
+  const s0 = seed, U = [], Z = []; let y = 0, d = 0, u = 1;
+  for (let k = 0; k <= 1000; k++) { if (varied && k % 60 === 0) u = rnd() * 2 - 1; U.push(k ? u : 0); Z.push(y + gauss() * v.noise / 100 / 60); for (let i = 0; i < 10; i++) { d += (u - 32 * d - 60 * y) * .001; y += d * .001; } }
+  const A = [[0,0,0],[0,0,0],[0,0,0]], b = [0,0,0]; for (let k = 2; k <= 1000; k++) { const r = [Z[k-1] * 60, U[k], U[k-1]]; for (let i = 0; i < 3; i++) { b[i] += r[i] * Z[k] * 60; for (let j = 0; j < 3; j++) A[i][j] += r[i] * r[j]; } }
+  for (let i = 0; i < 3; i++) A[i][i] += 1e-3;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (j !== i) { const f = A[j][i] / A[i][i]; for (let c = 0; c < 3; c++) A[j][c] -= f * A[i][c]; b[j] -= f * b[i]; }
+  const th = b.map((q, i) => q / A[i][i]); let m = 0; raw = Z.map((z, k) => [k / 100, z]); fit = Z.map((z, k) => { if (k) m = th[0] * m + th[1] * U[k] + th[2] * U[k-1]; return [k / 100, m / 60]; });
+  const mean = Z.reduce((a, b) => a + b) / Z.length, sse = Z.reduce((a, z, k) => a + (z - fit[k][1]) ** 2, 0), sst = Z.reduce((a, z) => a + (z - mean) ** 2, 0);
+  $('#a1').textContent = th[0].toFixed(4); $('#b0').textContent = (th[1] / 60).toExponential(1).replace('e-', '×10⁻').replace(/⁻(\d)/, (_, n) => '⁻' + '⁰¹²³⁴⁵⁶⁷⁸⁹'[n]); $('#b1').textContent = (th[2] / 60).toExponential(1).replace('e-', '×10⁻').replace(/⁻(\d)/, (_, n) => '⁻' + '⁰¹²³⁴⁵⁶⁷⁸⁹'[n]); $('#fit').textContent = Math.max(0, 100 * (1 - sse / sst)).toFixed(1) + '%'; seed = s0; top();
+}
+const B = [...$('#in').children]; B.forEach((b, i) => b.onclick = () => { varied = i === 1; B.forEach(x => x.classList.toggle('on', x === b)); ident(); }); $('#again').onclick = () => { seed = 1 + Math.floor(Math.random() * 1e9); ident(); };
+let cl = []; const g = sliders($('#r'), [['kp', 'Proportional gain', 0, 600, 1, 6], ['ki', 'Integral gain', 0, 1500, 5, 40], ['kd', 'Derivative gain', 0, 20, .025, .225]], () => loop());
+const low = chart($('#p'), .4, () => ({x: [0, 10], y: [0, Math.min(2.5, Math.max(1.15, ...cl.map(p => p[1] * 1.05)))], xl: 'Time (s)', yl: 'Output', lines: [{p: [[0, 1], [10, 1]], c: C.mark, w: 1.5, dash: [7, 5]}, {p: cl, c: C.main}]}));
+function loop() { let y = 0, d = 0, I = 0; const h = .0005; cl = []; for (let k = 0; k <= 20000; k++) { if (k % 20 === 0) cl.push([k * h, y]); const e = 1 - y; I += e * h; d += (g.kp * e + g.ki * I - g.kd * d - 32 * d - 60 * y) * h; y += d * h; }
+  const pk = Math.max(...cl.map(p => p[1])); let s = 0; for (const p of cl) if (Math.abs(p[1] - 1) > .02) s = p[0]; $('#msg').textContent = !isFinite(pk) || pk > 5 ? 'Unstable. Lower the integral gain or raise the others.' : `Overshoot ${Math.max(0, (pk - 1) * 100).toFixed(1)}%. ${s > 9.9 ? 'Not within 2% after 10 s.' : `Within 2% after ${s.toFixed(2)} s.`}`; low(); }
+$('#zn').onclick = () => g.set({kp: 6, ki: 40, kd: .225}); ident(); loop();
+</script></body></html>

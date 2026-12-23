@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6‑DOF Collaborative Robot - Ahmed Shakeel</title>
+<meta name="description" content="Interactive 3D model of a 6-DOF robot arm with draggable inverse kinematics, and an RRT path planner on a lab floor plan. Final-year engineering project by Ahmed Shakeel."><meta name="claude:search" content="Interactive 3D model of a 6-DOF robot arm with draggable inverse kinematics, and an RRT path planner on a lab floor plan. Final-year engineering project by Ahmed Shakeel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231d1f21'/%3E%3Cpath d='M9 26V14l11-6 5 6' fill='none' stroke='%23e2621b' stroke-width='4'/%3E%3Ccircle cx='25' cy='15' r='3' fill='%23ffffff'/%3E%3C/svg%3E"><link rel="stylesheet" href="../assets/style.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three.min.js"}}</script>
+</head><body>
+<nav class="nav"><div class="w"><a href="../index.html">Ahmed Shakeel</a><a href="../index.html#projects">Projects</a><a href="../index.html#experience">Experience</a><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a></div></nav>
+<header class="top"><div class="w"><div><h1>6‑DOF Collaborative Robot</h1><p>Refabrication of a six-axis arm in aluminium, mounted on a mecanum-wheel base with map-based path planning.</p></div><dl class="spec"><div><dt>Role</dt><dd>Joint torque and stress analysis, workspace definition</dd></div><div><dt>Team</dt><dd>3 people</dd></div><div><dt>Date</dt><dd>2023 to May 2024</dd></div><div><dt>Tools</dt><dd>MATLAB, SolidWorks, ANSYS, Raspberry Pi, Arduino</dd></div></dl></div></header>
+<main><section class="lab"><div class="w">
+<div class="bench"><div class="view"><div class="v3" id="v"></div><div class="key"><span><i style="background:#c8470f"></i>Drag the orange target to move the hand</span><span>Drag anywhere else to orbit</span></div></div>
+<div class="panel"><h3>Joint angles</h3><div id="s"></div><div class="row"><button id="cloud">Show reachable space</button><button id="home">Reset</button></div></div></div>
+<div class="read"><div><b id="tq"></b><span>shoulder torque from the payload alone</span></div><div><b id="rc"></b><span>horizontal reach from the base axis</span></div><div><b id="ht"></b><span>hand height above the shoulder base</span></div></div>
+<div class="bench" style="margin-top:44px"><div class="view"><canvas id="m" style="touch-action:none"></canvas><div class="key"><span><i style="background:#6f9cc9"></i>Search tree</span><span><i style="background:#c8470f"></i>Planned path</span><span><i style="background:#1d1f21"></i>Path driven</span></div></div>
+<div class="panel"><h3>RRT path planning</h3><p>Drag the start or goal. Drag on empty floor to add an obstacle, then plan again.</p><div id="r"></div><div class="row"><button class="go" id="plan">Plan and drive</button><button id="clear">Clear my obstacles</button></div><p class="note" id="msg" aria-live="polite" style="margin-top:12px"></p></div></div></div></section>
+<div class="w body">
+<div class="two"><div><h2>My contribution</h2><p>Three of us built this under Prof. Dr. Wasim Ahmed Khan. My named areas in the report are the <b>motor torque calculations and stress analysis</b>, and the <b>code interpretation, including the workspace definition</b>. Muhammad Taha Khan led CAD and gear selection. Sheikh Abdul Basit led the D-H table and documentation.</p><div class="row"><a class="btn main" href="https://github.com/Uchiha05134/cobot-6dof-arm-mecanum-rrt-navigation">Code and files</a><a class="btn" href="https://github.com/Uchiha05134/cobot-6dof-arm-mecanum-rrt-navigation/blob/main/docs/FYP_Report_Operation_of_Collaborative_Robot.pdf">Full report</a><a class="btn" href="https://github.com/Uchiha05134/cobot-6dof-arm-mecanum-rrt-navigation/blob/main/docs/FYP_Poster.pdf">Poster</a></div></div>
+<div><h2>Results</h2><ul><li>Peak stress of 57 MPa under a 5 kg payload, against a yield strength of 227.5 MPa.</li><li>1.8 mm maximum displacement at full load.</li><li>Required joint torques of 56, 32, 14.5 and 11 Nm, which set the motor and gear choices.</li><li>All six arm joints and four base motors ran together in testing.</li></ul></div></div>
+<div class="two"><figure><video src="../assets/img/arm.mp4" controls muted loop playsinline preload="metadata" aria-label="The aluminium arm moving in the lab"></video><figcaption>The finished arm moving in the lab.</figcaption></figure><figure><img src="../assets/img/cobot_lab.jpg" alt="The robot arm mounted on its base with lidar sensors labelled" loading="lazy"><figcaption>An earlier build of the lab robot, showing the arm and lidar positions.</figcaption></figure></div>
+<div class="two"><figure><video src="../assets/img/base.mp4" controls muted loop playsinline preload="metadata" style="max-height:620px" aria-label="The mobile base driving across the lab floor"></video><figcaption>The complete robot driving on the lab floor.</figcaption></figure><div><h2>Limitations</h2><p>The locally made gears had noticeable backlash, because commercial reducers were outside the budget. The real base also drifted from the path MATLAB computed for it. Full SLAM was the next step and was not completed.</p><h2 style="margin-top:32px">About the simulation</h2><p>The arm uses the link lengths, D-H rows and joint limits from <code>workspace_definition.m</code>. The shapes are simplified. The planner is a browser version of <code>rrt_path_planning.m</code>: best of ten RRT searches, then pure pursuit with a 0.25 m look-ahead. It joins points with straight lines where the original uses Dubins curves. The floor plan is redrawn from our project video.</p></div></div></div></main>
+<div class="next"><div class="w"><a href="mochi.html">Previous: ESP32 Virtual Pet</a><a href="rpr.html">Next: RPR Manipulator</a></div></div>
+<footer><div class="w"><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a><a href="../index.html#projects">All projects</a></div></footer>
+<script type="module">
+
+import {$, sliders, canvas, ARM, fk, ik, C, still} from '../assets/lib.js';
+import {stage, floor, makeArm} from '../assets/arm.js';
+{ // ---- arm
+  const S = stage($('#v'), {pos: [105, -125, 80], look: [18, 0, 38], zoom: false}), T = S.THREE; floor(S);
+  const arm = makeArm(S.scene), D = Math.PI / 180, home = [40, 75, 5, 180, -40, 0], q = home.map(d => d * D);
+  const ball = new T.Mesh(new T.SphereGeometry(3.4, 32, 20), new T.MeshStandardMaterial({color: 0xc8470f, transparent: true, opacity: .85})); S.scene.add(ball);
+  let grip = 1, load = 5;
+  const v = sliders($('#s'), [...['Base','Shoulder','Elbow','Forearm roll','Wrist','Hand roll'].map((n, i) => ['j' + i, n, Math.round(ARM.min[i] / D), Math.round(ARM.max[i] / D), 1, home[i], '°']), ['load', 'Payload', 0, 5, .5, 5, ' kg'], ['grip', 'Gripper', 0, 1, .05, 1]],
+    (v, id) => { grip = v.grip; load = v.load; for (let i = 0; i < 6; i++) q[i] = v['j' + i] * D; draw(); });
+  function draw(keep) {
+    const p = arm.pose(q, grip); if (!keep) ball.position.copy(p);
+    const F = fk(q), r = Math.hypot(F.tip[0], F.tip[1]);
+    $('#tq').textContent = (load * 9.81 * r / 100).toFixed(1) + ' Nm'; $('#rc').textContent = r.toFixed(0) + ' cm'; $('#ht').textContent = F.tip[2].toFixed(0) + ' cm';
+  }
+  const sync = () => q.forEach((a, i) => { const e = $('#j' + i); e.value = a / D; v['j' + i] = +e.value; e.parentNode.querySelector('output').textContent = e.value + '°'; });
+  const ray = new T.Raycaster(), pl = new T.Plane(), hit = new T.Vector3(); let drag = false;
+  const at = e => { const b = S.el.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), S.cam); };
+  S.el.addEventListener('pointerdown', e => { at(e); if (ray.ray.distanceToPoint(ball.position) > 6) return; drag = true; S.ctl.enabled = false; S.el.setPointerCapture(e.pointerId); pl.setFromNormalAndCoplanarPoint(S.cam.getWorldDirection(new T.Vector3()), ball.position); }, true);
+  S.el.addEventListener('pointermove', e => { at(e); S.el.style.cursor = drag ? 'grabbing' : ray.ray.distanceToPoint(ball.position) < 6 ? 'grab' : ''; if (drag && ray.ray.intersectPlane(pl, hit)) ball.position.copy(hit).setZ(Math.max(2, hit.z)); });
+  const up = () => { if (drag) { drag = false; S.ctl.enabled = true; ball.position.copy(arm.pose(q, grip)); } }; S.el.addEventListener('pointerup', up); S.el.addEventListener('pointercancel', up);
+  let pts; $('#cloud').onclick = e => {
+    if (!pts) { const a = new Float32Array(12000); for (let i = 0; i < 4000; i++) { const t = ARM.min.map((m, k) => m + Math.random() * (ARM.max[k] - m)), F = fk(t)[6]; a.set([F[3], F[7], F[11] + arm.H], i * 3); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(a, 3)); pts = new T.Points(g, new T.PointsMaterial({color: 0x1f5a96, size: 1.3})); pts.visible = false; S.scene.add(pts); }
+    pts.visible = !pts.visible; e.target.textContent = pts.visible ? 'Hide reachable space' : 'Show reachable space'; e.target.classList.toggle('on', pts.visible);
+  };
+  $('#home').onclick = () => { v.set(Object.fromEntries(home.map((d, i) => ['j' + i, d]))); };
+  draw(); S.loop(() => { if (drag) { ik(q, [ball.position.x, ball.position.y, ball.position.z - arm.H], 5); draw(true); sync(); } });
+}
+{ // ---- RRT planner. Obstacles in metres, scaled from the map in the project video.
+  const W = [.7, 0, 16.2, 8.9], base = [[38,290,196,457],[456,365,485,395],[570,340,611,395],[697,308,751,395],[837,351,884,395],[928,290,1096,465],[440,487,502,528],[575,454,856,618],[878,487,957,545],[104,807,244,890],[308,807,511,892],[575,807,717,888],[1005,716,1090,848]]
+    .map(([a, b, c, d]) => [(a - 905) / 75 + 13, (885 - d) / 77 + .5, (c - 905) / 75 + 13, (885 - b) / 77 + .5]);
+  let mine = [], start = [13, .5], goal = [5, 8], tree = [], path = [], run = [], bot = null, grow = 0, timer = 0, sketch = null, held = null;
+  const pad = .3, cv = $('#m'), v = sliders($('#r'), [['step', 'Longest branch', .5, 5, .5, 3, ' m'], ['tries', 'Searches to compare', 1, 10, 1, 10], ['look', 'Look-ahead distance', .1, 1.5, .05, .25, ' m']], () => {});
+  let k = 1; const X = x => (x - W[0]) * k, Y = y => (W[3] - y) * k;
+  const bad = (x, y) => x < W[0] + pad || x > W[2] - pad || y < W[1] + pad || y > W[3] - pad || [...base, ...mine].some(o => x > o[0] - pad && x < o[2] + pad && y > o[1] - pad && y < o[3] + pad);
+  const free = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(d / .1); for (let i = 0; i <= n; i++) if (bad(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false; return true; };
+  function rrt() {
+    const N = [[...start, -1]];
+    for (let i = 0; i < 4000; i++) {
+      const r = Math.random() < .06 ? goal : [W[0] + Math.random() * (W[2] - W[0]), Math.random() * W[3]];
+      let b = 0, bd = 1e9; N.forEach((n, j) => { const d = (n[0] - r[0]) ** 2 + (n[1] - r[1]) ** 2; if (d < bd) { bd = d; b = j; } });
+      const d = Math.sqrt(bd), s = Math.min(1, v.step / (d || 1)), p = [N[b][0] + (r[0] - N[b][0]) * s, N[b][1] + (r[1] - N[b][1]) * s];
+      if (!free(N[b], p)) continue; N.push([...p, b]);
+      if (Math.hypot(p[0] - goal[0], p[1] - goal[1]) < .15 || (Math.hypot(p[0] - goal[0], p[1] - goal[1]) < v.step && free(p, goal) && N.push([...goal, N.length - 1]))) {
+        const P = []; for (let j = N.length - 1; j >= 0; j = N[j][2]) P.unshift(N[j].slice(0, 2)); return {N, P, L: P.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - P[i][0], p[1] - P[i][1]), 0)};
+      }
+    } return {N};
+  }
+  function drive(P, L) { // pure pursuit, 1 m/s, 3 rad/s limit
+    let x = P[0][0], y = P[0][1], th = Math.atan2(P[1][1] - y, P[1][0] - x), seg = 0; const out = [[x, y, th]], dt = .05;
+    for (let i = 0; i < 1500 && Math.hypot(x - goal[0], y - goal[1]) > .15; i++) {
+      let best = 1e9, t0 = 0, s0 = seg;
+      for (let s = seg; s < Math.min(P.length - 1, seg + 2); s++) { const [a, b] = [P[s], P[s + 1]], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(a[0] + dx * t - x, a[1] + dy * t - y); if (d < best) { best = d; s0 = s; t0 = t; } }
+      seg = s0; let left = L, s = seg, t = t0, g = goal;
+      for (; s < P.length - 1; s++, t = 0) { const a = P[s], b = P[s + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), r = len * (1 - t); if (r >= left) { const u = t + left / len; g = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; break; } left -= r; }
+      let al = Math.atan2(g[1] - y, g[0] - x) - th; al = Math.atan2(Math.sin(al), Math.cos(al));
+      const w = Math.max(-3, Math.min(3, 2 * Math.sin(al) / L + (Math.abs(al) > 1.6 ? 3 * Math.sign(al) : 0))); th += w * dt; x += Math.cos(th) * dt; y += Math.sin(th) * dt; out.push([x, y, th]);
+    } return out;
+  }
+  const paint = canvas(cv, (W[3] - W[1]) / (W[2] - W[0]), (g, w, h) => {
+    k = w / (W[2] - W[0]); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    g.fillStyle = C.ink; for (const o of base) g.fillRect(X(o[0]), Y(o[3]), (o[2] - o[0]) * k, (o[3] - o[1]) * k);
+    g.fillStyle = C.grey; for (const o of [...mine, ...(sketch ? [sketch] : [])]) g.fillRect(X(Math.min(o[0], o[2])), Y(Math.max(o[1], o[3])), Math.abs(o[2] - o[0]) * k, Math.abs(o[3] - o[1]) * k);
+    g.strokeStyle = C.ink; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6);
+    g.strokeStyle = C.light; g.lineWidth = 1; g.beginPath(); for (const n of tree.slice(1, grow)) { const p = tree[n[2]]; g.moveTo(X(p[0]), Y(p[1])); g.lineTo(X(n[0]), Y(n[1])); } g.stroke();
+    const line = (P, c, lw, dash = []) => { g.strokeStyle = c; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); P.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); g.stroke(); g.setLineDash([]); };
+    if (grow >= tree.length && path.length) { line(path, C.mark, 3, [9, 6]); line(run.slice(0, bot + 1), C.ink, 2.5); }
+    g.font = '600 15px Barlow,sans-serif'; for (const [p, c, t] of [[start, C.main, 'Start'], [goal, C.mark, 'Goal']]) { g.fillStyle = c; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 9, 0, 7); g.fill(); const tw = g.measureText(t).width + 8; g.fillStyle = '#fff'; g.fillRect(X(p[0]) + 11, Y(p[1]) - 10, tw, 19); g.fillStyle = c; g.fillText(t, X(p[0]) + 15, Y(p[1]) + 5); }
+    if (run.length && bot != null) { const b = run[Math.min(bot, run.length - 1)]; g.save(); g.translate(X(b[0]), Y(b[1])); g.rotate(-b[2]); g.fillStyle = C.main; g.fillRect(-.3 * k, -.22 * k, .6 * k, .44 * k); g.fillStyle = '#6f9cc9'; g.fillRect(.12 * k, -.22 * k, .18 * k, .44 * k); g.restore(); }
+  });
+  function plan() {
+    cancelAnimationFrame(timer); let best = null, seen = null; for (let i = 0; i < v.tries; i++) { const a = rrt(); if (a.P ? !best || a.L < best.L : !seen) a.P ? best = a : seen = a; }
+    const b = best || seen; tree = b.N; path = b.P || []; run = path.length > 1 ? drive(path, v.look) : []; grow = 0; bot = null;
+    $('#msg').textContent = best ? `Path found: ${best.L.toFixed(1)} m, ${path.length - 1} segments, ${tree.length} points in the tree.` : 'No path found. Clear an obstacle or move the start or goal.';
+    if (still) { grow = tree.length; bot = run.length - 1; return paint(); }
+    const go = () => { if (grow < tree.length) grow += Math.max(1, Math.ceil(tree.length / 50)); else if (bot == null) { if (!run.length) return paint(); bot = 0; } else if (bot < run.length - 1) bot = Math.min(run.length - 1, bot + 2); else return paint(); paint(); timer = requestAnimationFrame(go); }; go();
+  }
+  const pt = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / k + W[0], W[3] - (e.clientY - b.top) / k]; }, near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) * k < 24;
+  cv.addEventListener('pointerdown', e => { const p = pt(e); cv.setPointerCapture(e.pointerId); held = near(p, start) ? start : near(p, goal) ? goal : null; if (!held) sketch = [...p, ...p]; cancelAnimationFrame(timer); tree = []; path = []; run = []; bot = null; paint(); });
+  cv.addEventListener('pointermove', e => { const p = pt(e); if (held) { if (!bad(...p)) { held[0] = p[0]; held[1] = p[1]; } paint(); } else if (sketch) { sketch[2] = p[0]; sketch[3] = p[1]; paint(); } });
+  cv.addEventListener('pointerup', () => { if (sketch) { const o = [Math.min(sketch[0], sketch[2]), Math.min(sketch[1], sketch[3]), Math.max(sketch[0], sketch[2]), Math.max(sketch[1], sketch[3])]; sketch = null; if (o[2] - o[0] > .15 && o[3] - o[1] > .15) { mine.push(o); if (bad(...start) || bad(...goal)) mine.pop(); } } held = null; plan(); });
+  $('#plan').onclick = plan; $('#clear').onclick = () => { mine = []; plan(); };
+  start[1] = .5; plan();
+}
+</script></body></html>

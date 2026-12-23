@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 Virtual Pet - Ahmed Shakeel</title>
+<meta name="description" content="Interactive look at Mochi, a virtual pet running on an ESP32 with a language model. See how its eight-message memory works. Personal build by Ahmed Shakeel."><meta name="claude:search" content="Interactive look at Mochi, a virtual pet running on an ESP32 with a language model. See how its eight-message memory works. Personal build by Ahmed Shakeel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231d1f21'/%3E%3Cpath d='M9 26V14l11-6 5 6' fill='none' stroke='%23e2621b' stroke-width='4'/%3E%3Ccircle cx='25' cy='15' r='3' fill='%23ffffff'/%3E%3C/svg%3E"><link rel="stylesheet" href="../assets/style.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three.min.js"}}</script>
+</head><body>
+<nav class="nav"><div class="w"><a href="../index.html">Ahmed Shakeel</a><a href="../index.html#projects">Projects</a><a href="../index.html#experience">Experience</a><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a></div></nav>
+<header class="top"><div class="w"><div><h1>ESP32 Virtual Pet</h1><p>Firmware for a handheld pet that talks to a language model over Wi-Fi. In progress.</p></div><dl class="spec"><div><dt>Team</dt><dd>Personal project</dd></div><div><dt>Date</dt><dd>Started October 2026</dd></div><div><dt>Tools</dt><dd>ESP32, Arduino, C++</dd></div></dl></div></header>
+<main><section class="lab"><div class="w">
+<div class="bench"><div><div class="view" style="padding:18px"><div id="mem" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px"></div></div><p class="note" style="margin:14px 0 6px">What the ESP32 would send next:</p><pre class="view" id="json" style="padding:16px;margin:0;font:14px/1.5 ui-monospace,Consolas,monospace;max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere"></pre></div>
+<div class="panel"><canvas id="pet" style="background:#1d1f21;width:100%" aria-label="Pixel drawing of a small pet"></canvas><form id="f" style="margin-top:16px"><label for="t" style="font-weight:500">Message</label><input type="text" id="t" maxlength="80" autocomplete="off" value="What did you do today?"><div class="row" style="margin-top:10px"><button class="go">Send</button><button type="button" id="clr">Clear memory</button></div></form><p class="note" style="margin-top:12px">Replies here are canned lines, so no message leaves this page. The real firmware calls a language model.</p></div></div></div></section>
+<div class="w body">
+<div class="two"><div><h2>Conversation memory</h2><p>Mochi keeps eight messages: the last four things you said and its four replies. When the buffer is full, the oldest pair drops out before the new one goes in. Send five messages above to see it happen.</p><p>If a request fails, the firmware removes the question it just stored, so the conversation never holds a question without an answer.</p></div>
+<div><h2>Status</h2><ul><li>Working toward: a 2-inch screen, a speaker and voice.</li><li>Written so far: Wi-Fi, HTTPS requests, JSON handling and short-term memory.</li><li>One setting switches between two model providers.</li></ul><div class="row" style="margin-top:20px"><a class="btn main" href="https://github.com/Uchiha05134/Uchiha05134/tree/main/esp32-ai-pet">Firmware</a></div></div></div></div></main>
+<div class="next"><div class="w"><a href="mold.html">Previous: Honda CD-70 Mold Redesign</a><a href="cobot.html">Next: 6‑DOF Collaborative Robot</a></div></div>
+<footer><div class="w"><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a><a href="../index.html#projects">All projects</a></div></footer>
+<script type="module">
+
+import {$, canvas, still} from '../assets/lib.js';
+const MAX = 8, SYS = 'You are Mochi, a tiny playful virtual pet living inside an ESP32 microcontroller. Stay in character. Reply in 1-2 short sentences. No emojis or markdown.';
+const lines = ['I chased a bit around my memory. It got away.', 'I napped between two clock cycles.', 'My antenna tickles when you type.', 'I counted to 240 million. It took a second.', 'Can we play again? I have four memories left.', 'I guarded the Wi-Fi password. Nobody asked for it.'];
+let msgs = [], n = 0, happy = 0, dropped = false;
+function remember(role, text) { if (msgs.length === MAX) { msgs.splice(0, 2); dropped = true; } msgs.push({role, content: text}); }
+function show() {
+  $('#mem').replaceChildren(...Array.from({length: MAX}, (_, i) => { const m = msgs[i], d = document.createElement('div'); d.style.cssText = `min-height:92px;padding:10px 12px;border:2px ${m ? 'solid' : 'dashed'} ${m ? m.role === 'user' ? '#1f5a96' : '#c8470f' : '#d5d8db'};background:${m ? '#fff' : 'transparent'}`; const b = document.createElement('b'), p = document.createElement('div'); b.textContent = m ? (m.role === 'user' ? 'You' : 'Mochi') : 'Free slot'; b.style.color = m ? '' : '#5c6166'; p.textContent = m ? m.content : ''; d.append(b, p); return d; }));
+  $('#json').textContent = JSON.stringify({max_tokens: 150, system: SYS, messages: msgs}, null, 2);
+}
+$('#f').onsubmit = e => { e.preventDefault(); const t = $('#t').value.trim(); if (!t) return; remember('user', t); remember('assistant', lines[n++ % lines.length]); $('#t').value = ''; happy = 60; show(); }; $('#clr').onclick = () => { msgs = []; show(); };
+const art = ['..1......1..', '.111....111.', '.1111111111.', '111111111111', '111111111111', '112211112211', '112211112211', '111111111111', '133111111331', '.1111441111.', '.1111111111.', '..11....11..'];
+let T = 0; const paint = canvas($('#pet'), .72, (g, w, h) => { const s = Math.floor(h / 17), x0 = (w - 12 * s) / 2, y0 = h - 14 * s - (happy ? Math.abs(Math.sin(T / 5)) * s * 2 : Math.sin(T / 25) * s * .3), blink = T % 170 < 8; art.forEach((r, y) => [...r].forEach((c, x) => { if (c === '.') return; g.fillStyle = {1: '#e6e8ea', 2: blink ? '#e6e8ea' : '#1d1f21', 3: '#e88d84', 4: '#c8470f'}[c]; g.fillRect(x0 + x * s, y0 + y * s, s + .5, s + .5); })); g.fillStyle = '#6f9cc9'; g.fillRect(x0 - s, h - s * 1.4, 14 * s, 3); });
+if (!still) { const go = () => { T++; if (happy) happy--; paint(); requestAnimationFrame(go); }; go(); }
+remember('user', 'Hi Mochi!'); remember('assistant', 'Hello! I am very small and very awake.'); show();
+</script></body></html>

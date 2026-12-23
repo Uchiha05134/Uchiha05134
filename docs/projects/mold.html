@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Honda CD-70 Mold Redesign - Ahmed Shakeel</title>
+<meta name="description" content="Interactive schematic of a 16-cavity mold redesigned around replaceable inserts. Wear out cavities and compare repairs. Industry project by Ahmed Shakeel at Atlas Engineering."><meta name="claude:search" content="Interactive schematic of a 16-cavity mold redesigned around replaceable inserts. Wear out cavities and compare repairs. Industry project by Ahmed Shakeel at Atlas Engineering.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231d1f21'/%3E%3Cpath d='M9 26V14l11-6 5 6' fill='none' stroke='%23e2621b' stroke-width='4'/%3E%3Ccircle cx='25' cy='15' r='3' fill='%23ffffff'/%3E%3C/svg%3E"><link rel="stylesheet" href="../assets/style.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three.min.js"}}</script>
+</head><body>
+<nav class="nav"><div class="w"><a href="../index.html">Ahmed Shakeel</a><a href="../index.html#projects">Projects</a><a href="../index.html#experience">Experience</a><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a></div></nav>
+<header class="top"><div class="w"><div><h1>Honda CD-70 Mold Redesign</h1><p>Reverse engineering of a 16-cavity resin-sand-casting mold from 3D scans, redesigned around replaceable inserts.</p></div><dl class="spec"><div><dt>Company</dt><dd>Atlas Engineering Ltd</dd></div><div><dt>Role</dt><dd>Assistant Manager, CAD</dd></div><div><dt>Date</dt><dd>Dec 2024 to Oct 2025</dd></div><div><dt>Tools</dt><dd>SolidWorks, 3D scanning, GD&amp;T to JIS</dd></div></dl></div></header>
+<main><section class="lab"><div class="w">
+<div class="row" id="tabs" style="margin-bottom:18px"><button>Original design</button><button class="on">Redesign</button></div>
+<div class="bench"><div class="view" style="padding:18px"><svg id="m" viewBox="0 0 860 420" role="group" aria-label="Mold plate with 16 cavities"></svg></div><div class="panel"><h3>Cavity replacement</h3><p>Select cavities to mark them worn. Then repair the mold and see what has to be replaced.</p><div class="row"><button class="go" id="fix">Repair the mold</button><button id="rand">Wear three at random</button></div><p id="msg" aria-live="polite" style="margin-top:18px;color:var(--ink)"></p></div></div>
+<p class="note" style="margin-top:14px">This is a schematic. It shows the idea, not the real geometry.</p></div></section>
+<div class="w body">
+<div class="two"><div><h2>My contribution</h2><ul><li>Turned scan data from the physical mold into a fully defined SolidWorks assembly.</li><li>Replaced cavities cut into the plates with <b>32 removable inserts</b>, forming 16 cavity and core pairs.</li><li>Detailed the guide pillars, spring-loaded ejector, return pins and gating.</li><li>Drew the components to JIS standards with GD&amp;T for in-house manufacture.</li><li>Oversaw inspection during the build, checking parts against CAD with a 3D scanner.</li></ul></div>
+<figure><img src="../assets/img/mold_closed.jpg" alt="Render of the closed mold assembly" loading="lazy"><figcaption>The closed mold: core and cavity plates, guide pillars and ejector system.</figcaption></figure></div>
+<div class="two"><figure><img src="../assets/img/mold_open.jpg" alt="Render of the open mold with two rows of eight cavities" loading="lazy"><figcaption>Open, showing two rows of eight cavities.</figcaption></figure><figure><img src="../assets/img/mold_detail.jpg" alt="Close render of the inserts and gating" loading="lazy"><figcaption>The inserts and gating up close.</figcaption></figure></div>
+<div><h2>About the files</h2><p>I worked on this as Assistant Manager, CAD at the Atlas Mold and Die Center, from December 2024 to October 2025. The CAD and drawings belong to Atlas Engineering, so only renders without dimensions are shown.</p><div class="row"><a class="btn main" href="https://github.com/Uchiha05134/cd70-dgs-rcs-mold-redesign">Code and files</a></div></div></div></main>
+<div class="next"><div class="w"><a href="car-drag.html">Previous: CFD Comparison of Car Bodies</a><a href="mochi.html">Next: ESP32 Virtual Pet</a></div></div>
+<footer><div class="w"><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a><a href="../index.html#projects">All projects</a></div></footer>
+<script type="module">
+
+import {$} from '../assets/lib.js';
+let mine = true, worn = new Set([5]), fresh = new Set(); const N = 'http://www.w3.org/2000/svg';
+const pos = i => [70 + (i % 8) * 92, i < 8 ? 56 : 234];
+function draw() {
+  $('#m').innerHTML = `<rect x="8" y="8" width="844" height="404" rx="6" fill="${!mine && fresh.has('p') ? '#7fa6d1' : '#8f959c'}"/><rect x="44" y="34" width="772" height="352" fill="#c3c7cc"/><path d="M60 210H800" stroke="#5d6a7a" stroke-width="12"/>` + [...Array(16)].map((_, i) => { const [x, y] = pos(i), w = worn.has(i), f = fresh.has(i);
+    return `<g data-i="${i}" tabindex="0" role="button" aria-pressed="${w}" aria-label="Cavity ${i + 1}${w ? ', worn' : ''}" style="cursor:pointer"><path d="M${x + 38} ${y + (i < 8 ? 130 : 0)}V210" stroke="#5d6a7a" stroke-width="8"/>${mine ? `<rect x="${x - 4}" y="${y - 4}" width="84" height="138" fill="${f ? '#7fa6d1' : '#d3d9e0'}" stroke="#48525e" stroke-width="2"/>` : ''}<rect x="${x + 10}" y="${y + 12}" width="56" height="106" rx="26" fill="${w ? '#c8470f' : '#6b7787'}"/><path d="M${x + 10} ${y + 46}h56M${x + 10} ${y + 84}h56" stroke="${w ? '#fff' : '#4a5563'}" stroke-width="5" ${w ? 'stroke-dasharray="7 4 12 5"' : ''}/></g>`; }).join('');
+}
+const say = () => $('#msg').textContent = worn.size ? `${worn.size} of 16 cavities worn.` : 'All 16 cavities are in good condition.';
+const hit = i => { fresh.clear(); worn.has(i) ? worn.delete(i) : worn.add(i); draw(); say(); $(`#m [data-i="${i}"]`).focus({preventScroll: true}); };
+$('#m').onclick = e => { const g = e.target.closest('[data-i]'); if (g) hit(+g.dataset.i); }; $('#m').onkeydown = e => { const g = e.target.closest('[data-i]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); hit(+g.dataset.i); } };
+$('#fix').onclick = () => { const n = worn.size; if (!n) return $('#msg').textContent = 'Nothing is worn yet. Select a cavity first.'; fresh = mine ? new Set(worn) : new Set(['p']); worn.clear(); draw(); $('#msg').textContent = mine ? `Swapped the inserts at ${n} ${n > 1 ? 'positions' : 'position'}. The plate and the other ${16 - n} cavities stayed in place.` : `The whole plate had to be reworked or replaced, along with ${16 - n} cavities that were still good.`; };
+$('#rand').onclick = () => { fresh.clear(); worn.clear(); while (worn.size < 3) worn.add(Math.floor(Math.random() * 16)); draw(); say(); };
+const T = [...$('#tabs').children]; T.forEach((b, i) => b.onclick = () => { mine = i === 1; fresh.clear(); if (!worn.size) worn.add(5); T.forEach(x => x.classList.toggle('on', x === b)); draw(); say(); }); draw(); say();
+</script></body></html>

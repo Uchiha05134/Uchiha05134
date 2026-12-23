@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RPR Manipulator - Ahmed Shakeel</title>
+<meta name="description" content="Interactive 3D RPR robot manipulator: solve inverse kinematics for a target, run a pick-and-place cycle and read joint position, velocity and acceleration curves. By Ahmed Shakeel."><meta name="claude:search" content="Interactive 3D RPR robot manipulator: solve inverse kinematics for a target, run a pick-and-place cycle and read joint position, velocity and acceleration curves. By Ahmed Shakeel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231d1f21'/%3E%3Cpath d='M9 26V14l11-6 5 6' fill='none' stroke='%23e2621b' stroke-width='4'/%3E%3Ccircle cx='25' cy='15' r='3' fill='%23ffffff'/%3E%3C/svg%3E"><link rel="stylesheet" href="../assets/style.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three.min.js"}}</script>
+</head><body>
+<nav class="nav"><div class="w"><a href="../index.html">Ahmed Shakeel</a><a href="../index.html#projects">Projects</a><a href="../index.html#experience">Experience</a><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a></div></nav>
+<header class="top"><div class="w"><div><h1>RPR Manipulator</h1><p>Kinematics, dynamics and trajectory planning for a three-joint pick-and-place arm.</p></div><dl class="spec"><div><dt>Team</dt><dd>4 people</dd></div><div><dt>Date</dt><dd>2023</dd></div><div><dt>Tools</dt><dd>MATLAB, SolidWorks</dd></div></dl></div></header>
+<main><section class="lab"><div class="w">
+<div class="bench"><div class="view"><div class="v3" id="v"></div><div class="key"><span>Drag to orbit</span><span><i style="background:#c8470f"></i>Target</span><span><i style="background:#6f9cc9"></i>Path of the tool</span></div></div>
+<div class="panel"><h3>Target position</h3><div id="s"></div><div class="row"><button class="go" id="play">Run pick and place</button><button id="flip">Flip elbow</button></div><p class="note" id="msg" aria-live="polite" style="margin-top:12px"></p></div></div>
+<div class="read"><div><b id="a"></b><span>joint 1, turns the column</span></div><div><b id="b"></b><span>joint 2, slides up and down</span></div><div><b id="c"></b><span>joint 3, tilts the outer link</span></div></div>
+<div class="row" style="margin:34px 0 10px" id="tabs"><button class="on">Position</button><button>Velocity</button><button>Acceleration</button></div><div class="view"><canvas id="p"></canvas><div class="key"><span><i style="background:#1f5a96"></i>Joint 1 (rad)</span><span><i style="background:#c8470f"></i>Joint 2 (dm)</span><span><i style="background:#878d94"></i>Joint 3 (rad)</span></div></div></div></section>
+<div class="w body">
+<div class="two"><div><h2>Scope</h2><p>A team of four worked through the whole chain: D-H table, forward kinematics, closed-form inverse kinematics, a Lagrangian dynamic model using link inertias from SolidWorks, and cubic joint trajectories through four waypoints.</p><p>Team: Muhammad Ahmed Shakeel, Hashim Shabbir, Hazim Azhar and Sheikh Abdul Basit.</p><div class="row"><a class="btn main" href="https://github.com/Uchiha05134/rpr-3dof-manipulator-kinematics-dynamics">Code and files</a><a class="btn" href="https://github.com/Uchiha05134/rpr-3dof-manipulator-kinematics-dynamics/blob/main/docs/RPR_Manipulator_Report.pdf">Full report</a></div></div>
+<div><h2>Inverse kinematics</h2><p>Two links of 80 mm each. The horizontal distance fixes the tilt of the outer link, the direction fixes the column angle, and the slide makes up the height.</p><p style="font-size:1.1rem;line-height:1.9">cos θ₃ = (√(x² + y²) − L₂) / L₃<br>θ₁ = atan2(y, x)<br>d₂ = z + L₃ sin θ₃</p><p>The joint starts and ends each segment at zero velocity, which is why the velocity curves touch zero at every waypoint. Acceleration still jumps there, a known limit of cubic segments.</p></div></div></div></main>
+<div class="next"><div class="w"><a href="cobot.html">Previous: 6‑DOF Collaborative Robot</a><a href="tailplane.html">Next: Tailplane Yaw Control</a></div></div>
+<footer><div class="w"><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a><a href="../index.html#projects">All projects</a></div></footer>
+<script type="module">
+
+import {$, sliders, chart, C, still} from '../assets/lib.js';
+import {stage} from '../assets/arm.js';
+const L = 80, S = stage($('#v'), {pos: [330, -430, 380], look: [0, 0, 160], zoom: false}), T = S.THREE;
+const m = c => new T.MeshStandardMaterial({color: c, roughness: .5, metalness: .25}), Y = new T.Vector3(0, 1, 0);
+const cyl = (r, c) => { const o = new T.Mesh(new T.CylinderGeometry(r, r, 1, 32), m(c)); o.castShadow = o.receiveShadow = true; S.scene.add(o); return o; };
+const span = (o, a, b) => { const d = b.clone().sub(a); o.scale.y = d.length() || .01; o.position.copy(a).addScaledVector(d, .5); o.quaternion.setFromUnitVectors(Y, d.normalize()); };
+const P = (x, y, z) => new T.Vector3(x, y, z);
+const plate = new T.Mesh(new T.CylinderGeometry(190, 190, 6, 64), m(0xd9dcdf)); plate.rotation.x = Math.PI / 2; plate.position.z = -4; plate.receiveShadow = true; S.scene.add(plate);
+const post = cyl(9, 0xb9bfce), foot = cyl(30, 0x5b6066), car = cyl(20, 0xe2621b), l2 = cyl(8, 0xe2621b), el = cyl(13, 0x2b2e32), l3 = cyl(7, 0xe2621b);
+const tip = new T.Mesh(new T.SphereGeometry(9, 24, 16), m(0xc8470f)), aim = new T.Mesh(new T.SphereGeometry(14, 24, 16), new T.MeshStandardMaterial({color: 0xc8470f, transparent: true, opacity: .3})); S.scene.add(tip, aim);
+const part = new T.Mesh(new T.BoxGeometry(24, 24, 24), m(0x1f5a96)); part.castShadow = true; S.scene.add(part);
+span(post, P(0, 0, 0), P(0, 0, 360)); span(foot, P(0, 0, 0), P(0, 0, 20));
+const trail = new T.Line(new T.BufferGeometry(), new T.LineBasicMaterial({color: 0x1f5a96})); S.scene.add(trail);
+let sign = 1;
+const inv = (x, y, z) => { const r = Math.hypot(x, y), c = (r - L) / L; if (Math.abs(c) > 1 + 1e-9) return null; const q3 = sign * Math.acos(Math.max(-1, Math.min(1, c))); return [Math.atan2(y, x), z + L * Math.sin(q3), q3]; };
+const fwd = ([a, d, b]) => { const r = L + L * Math.cos(b); return P(r * Math.cos(a), r * Math.sin(a), d - L * Math.sin(b)); };
+function show(q) {
+  const u = P(Math.cos(q[0]), Math.sin(q[0]), 0), A = P(0, 0, q[1]), B = A.clone().addScaledVector(u, L), E = fwd(q), n = P(-u.y, u.x, 0);
+  span(car, P(0, 0, q[1] - 16), P(0, 0, q[1] + 16)); span(l2, A, B); span(el, B.clone().addScaledVector(n, -15), B.clone().addScaledVector(n, 15)); span(l3, B, E); tip.position.copy(E);
+  $('#a').textContent = (q[0] * 57.2958).toFixed(0) + '°'; $('#b').textContent = q[1].toFixed(0) + ' mm'; $('#c').textContent = (q[2] * 57.2958).toFixed(0) + '°'; return E;
+}
+const way = [[80, 0, 200], [130, 0, 250], [0, 130, 250], [0, 80, 200]];
+const cubic = t => { t = Math.min(2.99999, Math.max(0, t)); const i = Math.floor(t), s = t - i, a = inv(...way[i]), b = inv(...way[i + 1]); return a.map((p, j) => { const D = b[j] - p; return [p + D * (3*s*s - 2*s**3), D * (6*s - 6*s*s), D * (6 - 12*s)]; }); };
+let now = null, mode = 0;
+const plot = chart($('#p'), .32, () => {
+  const lines = [C.main, C.mark, C.grey].map((c, j) => ({c, p: Array.from({length: 301}, (_, i) => [i / 100, cubic(i / 100)[j][mode] * (j === 1 ? .01 : 1)])})), all = lines.flatMap(l => l.p.map(p => p[1])), a = Math.min(...all), b = Math.max(...all), k = (b - a) * .08;
+  return {x: [0, 3], y: [a - k, b + k], xl: 'Time (s)', yl: ['Joint position', 'Joint velocity (per second)', 'Joint acceleration (per second squared)'][mode], lines: now == null ? lines : [...lines, {c: C.ink, w: 1.5, dash: [5, 4], p: [[now, a - k], [now, b + k]]}]};
+});
+const v = sliders($('#s'), [['x', 'x', -150, 150, 1, 95, ' mm'], ['y', 'y', -150, 150, 1, 70, ' mm'], ['z', 'z', 60, 280, 1, 170, ' mm']], () => { stop(); go(); });
+function go() { aim.position.set(v.x, v.y, v.z); aim.visible = true; part.visible = false; const q = inv(v.x, v.y, v.z); $('#msg').textContent = q ? 'Within reach.' : 'Out of reach. The tool can only get to points within 160 mm of the column.'; if (q) show(q); }
+let id = 0; const stop = () => { cancelAnimationFrame(id); now = null; plot(); $('#play').textContent = 'Run pick and place'; trail.visible = false; };
+$('#play').onclick = () => {
+  if (now != null) { stop(); return go(); }
+  aim.visible = false; part.visible = trail.visible = true; $('#msg').textContent = 'Start, pick, carry a quarter turn, release.'; $('#play').textContent = 'Stop'; const pts = [], t0 = performance.now();
+  const f = t => { now = Math.min(3, (t - t0) / (still ? 1 : 1800)); const E = show(cubic(now).map(c => c[0])); pts.push(E.clone()); trail.geometry.dispose(); trail.geometry = new T.BufferGeometry().setFromPoints(pts);
+    const h = now < 1 ? P(...way[1]) : now < 2 ? E : P(...way[2]); part.position.copy(h).add(P(0, 0, -20)); plot(); if (now < 3) id = requestAnimationFrame(f); else { $('#play').textContent = 'Run pick and place'; now = null; } }; id = requestAnimationFrame(f);
+};
+$('#flip').onclick = () => { sign *= -1; stop(); go(); };
+[...$('#tabs').children].forEach((b, i) => b.onclick = () => { mode = i; [...$('#tabs').children].forEach(x => x.classList.toggle('on', x === b)); plot(); });
+go(); S.loop();
+</script></body></html>

@@ -1,7 +1,33 @@
 # Muhammad Ahmed Shakeel
 
-Mechanical engineer working toward robotics and control systems — kinematics and dynamics,
-closed-loop control, and simulation, moving into ROS 2 and applied robotics.
+<a href="https://uchiha05134.github.io/Uchiha05134/"><img src="images/arm.gif" width="100%" alt="A 3D robot arm following the pointer on my portfolio site"></a>
+
+Mechanical engineer studying robotics and autonomous systems at Arizona State University.
+
+**[Portfolio site](https://uchiha05134.github.io/Uchiha05134/)** | [LinkedIn](https://www.linkedin.com/in/ahmed-shakeel-/)
+
+Each project page has an interactive simulation, with the code and report linked.
+
+## Projects
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://uchiha05134.github.io/Uchiha05134/projects/cobot.html"><img src="images/cobot.jpg" alt="Collaborative robot demo"></a><br><b><a href="https://uchiha05134.github.io/Uchiha05134/projects/cobot.html">6‑DOF Collaborative Robot</a></b><br>Refabrication of a six-axis arm in aluminium, mounted on a mecanum-wheel base with map-based path planning.<br><a href="https://github.com/Uchiha05134/cobot-6dof-arm-mecanum-rrt-navigation">Code and files</a></td>
+<td width="50%" valign="top"><a href="https://uchiha05134.github.io/Uchiha05134/projects/mold.html"><img src="images/mold.jpg" alt="Honda CD-70 mold demo"></a><br><b><a href="https://uchiha05134.github.io/Uchiha05134/projects/mold.html">Honda CD-70 Mold Redesign</a></b><br>Reverse engineering of a 16-cavity resin-sand-casting mold from 3D scans, redesigned around replaceable inserts.<br><a href="https://github.com/Uchiha05134/cd70-dgs-rcs-mold-redesign">Code and files</a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://uchiha05134.github.io/Uchiha05134/projects/rpr.html"><img src="images/rpr.jpg" alt="Pick-and-place arm demo"></a><br><b><a href="https://uchiha05134.github.io/Uchiha05134/projects/rpr.html">RPR Manipulator</a></b><br>Kinematics, dynamics and trajectory planning for a three-joint pick-and-place arm.<br><a href="https://github.com/Uchiha05134/rpr-3dof-manipulator-kinematics-dynamics">Code and files</a></td>
+<td width="50%" valign="top"><a href="https://uchiha05134.github.io/Uchiha05134/projects/tailplane.html"><img src="images/tailplane.jpg" alt="Aircraft yaw control demo"></a><br><b><a href="https://uchiha05134.github.io/Uchiha05134/projects/tailplane.html">Tailplane Yaw Control</a></b><br>Model identification and PID design for the yaw axis of a wind-tunnel tailplane rig.<br><a href="https://github.com/Uchiha05134/tailplane-yaw-pid-control">Code and files</a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://uchiha05134.github.io/Uchiha05134/projects/pneumatic.html"><img src="images/pneumatic.jpg" alt="Servo-pneumatic positioning demo"></a><br><b><a href="https://uchiha05134.github.io/Uchiha05134/projects/pneumatic.html">Servo-Pneumatic Position Control</a></b><br>Nonlinear modelling and PI control of a pneumatic cylinder, tested on a physical rig.<br><a href="https://github.com/Uchiha05134/servo-pneumatic-position-control">Code and files</a></td>
+<td width="50%" valign="top"><a href="https://uchiha05134.github.io/Uchiha05134/projects/system-id.html"><img src="images/system-id.jpg" alt="System identification demo"></a><br><b><a href="https://uchiha05134.github.io/Uchiha05134/projects/system-id.html">System Identification and PID Tuning</a></b><br>Least-squares model estimation from logged plant data, followed by Ziegler-Nichols PID tuning.<br><a href="https://github.com/Uchiha05134/ipc-system-id-pid-tuning">Code and files</a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://uchiha05134.github.io/Uchiha05134/projects/car-drag.html"><img src="images/car-drag.jpg" alt="Car drag study demo"></a><br><b><a href="https://uchiha05134.github.io/Uchiha05134/projects/car-drag.html">CFD Comparison of Car Bodies</a></b><br>Drag on a 1930s-style car, a Tesla Model S and an open-wheel racer under identical solver settings, each scaled to 5 m long.<br><a href="https://github.com/Uchiha05134/cfd-car-aerodynamics-comparison">Code and files</a></td>
+<td width="50%" valign="top"><a href="https://uchiha05134.github.io/Uchiha05134/projects/mochi.html"><img src="images/mochi.jpg" alt="Mochi, an ESP32 pet demo"></a><br><b><a href="https://uchiha05134.github.io/Uchiha05134/projects/mochi.html">ESP32 Virtual Pet</a></b><br>Firmware for a handheld pet that talks to a language model over Wi-Fi. In progress.<br><a href="esp32-ai-pet">Code and files</a></td>
+</tr>
+</table>
 
 ## Experience
 
@@ -25,18 +51,6 @@ here.)*
 
 Control design: PID / PI tuning, root-locus and Ziegler–Nichols methods, system identification,
 Lagrangian dynamics, forward/inverse kinematics, path planning (RRT).
-
-## Featured projects
-
-| Project | Description |
-|---|---|
-| [Resin-Sand-Casting Mold Redesign — Honda CD-70 DGS](https://github.com/Uchiha05134/cd70-dgs-rcs-mold-redesign) | Industry project (Atlas Engineering): reverse-engineered a 16-cavity mold from 3D scanner data and redesigned it around 32 replaceable inserts to cut maintenance downtime. |
-| [Collaborative Robot — 6-DOF Arm + Mecanum Base](https://github.com/Uchiha05134/cobot-6dof-arm-mecanum-rrt-navigation) | Final year design project: inverse kinematics for a 6-DOF arm, RRT-based path planning for a mecanum-wheel mobile base, and encoder/motor control. |
-| [RPR 3-DOF Manipulator — Kinematics & Dynamics](https://github.com/Uchiha05134/rpr-3dof-manipulator-kinematics-dynamics) | Forward/inverse kinematics, full Lagrangian dynamic model, and cubic joint-space trajectory planning for a pick-and-place manipulator. |
-| [Tailplane Yaw-Axis PID Control](https://github.com/Uchiha05134/tailplane-yaw-pid-control) | Transfer-function identification from a physical wind-tunnel rig, root-locus PID design, and disturbance-rejection testing. |
-| [Servo-Pneumatic Position Control](https://github.com/Uchiha05134/servo-pneumatic-position-control) | Nonlinear choked/unchoked-flow model of a pneumatic actuator with closed-loop PI position control, validated on a physical test rig. |
-| [System ID & PID Tuning of a Process Control Plant](https://github.com/Uchiha05134/ipc-system-id-pid-tuning) | Least-squares system identification from logged step-response data, DT-to-CT conversion, and Ziegler–Nichols PID design. |
-| [CFD Aerodynamic Comparison of Car Designs](https://github.com/Uchiha05134/cfd-car-aerodynamics-comparison) | ANSYS Fluent drag comparison across three vehicle archetypes, including a mesh grid-independence study. |
 
 ## Currently building
 

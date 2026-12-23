@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CFD Comparison of Car Bodies - Ahmed Shakeel</title>
+<meta name="description" content="Interactive comparison of aerodynamic drag on a vintage car, a Tesla Model S and a formula car, using CFD results. Set a speed or a power. Project by Ahmed Shakeel."><meta name="claude:search" content="Interactive comparison of aerodynamic drag on a vintage car, a Tesla Model S and a formula car, using CFD results. Set a speed or a power. Project by Ahmed Shakeel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231d1f21'/%3E%3Cpath d='M9 26V14l11-6 5 6' fill='none' stroke='%23e2621b' stroke-width='4'/%3E%3Ccircle cx='25' cy='15' r='3' fill='%23ffffff'/%3E%3C/svg%3E"><link rel="stylesheet" href="../assets/style.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three.min.js"}}</script>
+</head><body>
+<nav class="nav"><div class="w"><a href="../index.html">Ahmed Shakeel</a><a href="../index.html#projects">Projects</a><a href="../index.html#experience">Experience</a><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a></div></nav>
+<header class="top"><div class="w"><div><h1>CFD Comparison of Car Bodies</h1><p>Drag on a 1930s-style car, a Tesla Model S and an open-wheel racer under identical solver settings, each scaled to 5 m long.</p></div><dl class="spec"><div><dt>Role</dt><dd>Simulation setup and meshing</dd></div><div><dt>Team</dt><dd>3 people</dd></div><div><dt>Date</dt><dd>May 2023</dd></div><div><dt>Tools</dt><dd>ANSYS Fluent</dd></div></dl></div></header>
+<main><section class="lab"><div class="w">
+<div class="row" id="tabs" style="margin-bottom:18px"><button class="on">Same speed</button><button>Same power</button></div>
+<div class="bench"><div class="view" style="padding:22px" id="cars"></div><div class="panel"><h3 id="h"></h3><div id="s"></div><p id="say"></p></div></div>
+<div class="view" style="margin-top:22px"><canvas id="c"></canvas><div class="key"><span><i style="background:#878d94"></i>Vintage</span><span><i style="background:#1f5a96"></i>Tesla Model S</span><span><i style="background:#c8470f"></i>Formula car</span><span>Dots are simulated, curves are fitted</span></div></div></div></section>
+<div class="w body">
+<div class="two"><div><h2>My contribution</h2><p>I set up the simulations and the meshing, including the mesh sensitivity sweep. Taha Khan led the modelling and results. Abdul Basit led the literature review.</p><div class="row"><a class="btn main" href="https://github.com/Uchiha05134/cfd-car-aerodynamics-comparison">Code and files</a><a class="btn" href="https://github.com/Uchiha05134/cfd-car-aerodynamics-comparison/blob/main/docs/CFD_Aerodynamic_Design_Report.pdf">Full report</a></div></div>
+<div><h2>Results</h2><ul><li>At 150 km/h the vintage car's drag was 2.3 times the Tesla's and 3.5 times the formula car's.</li><li>Drag rose with the square of speed for all three.</li></ul></div></div>
+<div><h2>Mesh size and run time</h2><p>The formula car's fine geometry needed 181 times as many nodes as the box car. On our hardware that limited it to 14 iterations, so treat its figures with the most caution.</p><div id="mesh"></div></div>
+<div><h2>About the simulation</h2><p>Forces come from our nine simulation results. Between them, the page uses F = kV², fitted to each car. Power is force times speed and covers aerodynamic drag only. The outlines are simple drawings, not the CFD geometry.</p></div></div></main>
+<div class="next"><div class="w"><a href="system-id.html">Previous: System Identification and PID Tuning</a><a href="mold.html">Next: Honda CD-70 Mold Redesign</a></div></div>
+<footer><div class="w"><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a><a href="../index.html#projects">All projects</a></div></footer>
+<script type="module">
+
+import {$, sliders, chart, C} from '../assets/lib.js';
+const cars = [
+ {n: 'Vintage', c: C.grey, F: [729, 2030.5, 4568], m: 57396, it: '100 iterations, 7 min', d: 'M10 62V38h52V10h78l6 28h34q10 0 10 12v12z'},
+ {n: 'Tesla Model S', c: C.main, F: [314.1, 869.9, 1982.3], m: 378247, it: '40 iterations, 2 h 20 min', d: 'M8 62q-4-20 10-24 22-20 58-22 34 0 58 20 40 2 54 14 6 6 2 12z'},
+ {n: 'Formula car', c: C.mark, F: [211.5, 588.2, 1306.8], m: 10399078, it: '14 iterations, 3 h 45 min', d: 'M6 24h20v18l34-2 14-16h12l10 14 50 6 40 10h8v8H40L6 50z'}], V = [60, 100, 150];
+for (const c of cars) c.k = c.F.reduce((s, f, i) => s + f * V[i] ** 2, 0) / V.reduce((s, x) => s + x ** 4, 0);
+$('#cars').innerHTML = cars.map((c, i) => `<div style="display:grid;grid-template-columns:minmax(90px,190px) minmax(0,1fr);gap:18px;align-items:center;padding:12px 0"><div><svg viewBox="0 0 200 84" style="width:100%" aria-hidden="true"><path d="${c.d}" fill="${c.c}"/><g fill="#1d1f21"><circle cx="46" cy="64" r="15"/><circle cx="156" cy="64" r="15"/></g></svg></div><div><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 14px"><b>${c.n}</b><span id="t${i}" style="font-variant-numeric:tabular-nums"></span></div><div style="height:22px;background:#eceef0;margin-top:6px"><div id="b${i}" style="height:100%;background:${c.c}"></div></div></div></div>`).join('');
+let mode = 0, at = 100, v; const f = n => Math.round(n).toLocaleString('en-US');
+const plot = chart($('#c'), .4, () => ({x: [0, 200], y: [0, 6000], xl: 'Speed (km/h)', yl: 'Drag force (N)', lines: [...cars.map(c => ({c: c.c, p: Array.from({length: 101}, (_, i) => [i * 2, c.k * (i * 2) ** 2])})), ...(mode ? [] : [{c: C.ink, w: 1.5, dash: [5, 5], p: [[at, 0], [at, 6000]]}])], dots: cars.flatMap(c => c.F.map((y, i) => ({x: V[i], y, c: c.c})))}));
+function show() {
+  if (!mode) { at = v.sp; cars.forEach((c, i) => { const F = c.k * at * at; $('#t' + i).textContent = `${f(F)} N, ${(F * at / 3600).toFixed(1)} kW`; $('#b' + i).style.width = F / (cars[0].k * 40000) * 100 + '%'; }); const s = (cars[0].k - cars[2].k) * at ** 3 / 3600; $('#say').textContent = `At ${at} km/h, the vintage shape needs ${s.toFixed(1)} kW more than the formula car just to push air.`; }
+  else { cars.forEach((c, i) => { const s = Math.cbrt(v.pw * 3600 / c.k); $('#t' + i).textContent = `${f(s)} km/h`; $('#b' + i).style.width = Math.min(100, s / 3) + '%'; }); $('#say').textContent = `If all ${v.pw} kW went into pushing air, this is how fast each shape would go. Power rises with the cube of speed, so the gap is smaller than the drag gap.`; } plot();
+}
+const T = [...$('#tabs').children]; const pick = m => { mode = m; T.forEach((b, i) => b.classList.toggle('on', i === m)); $('#s').innerHTML = ''; $('#h').textContent = m ? 'Set the power' : 'Set the speed'; v = m ? sliders($('#s'), [['pw', 'Power', 5, 200, 5, 50, ' kW']], show) : sliders($('#s'), [['sp', 'Speed', 20, 200, 5, at, ' km/h']], show); show(); }; T.forEach((b, i) => b.onclick = () => pick(i)); pick(0);
+$('#mesh').innerHTML = cars.map(c => `<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 16px"><b>${c.n}</b><span>${f(c.m)} nodes, ${c.it}</span></div><div style="height:16px;background:#eceef0;margin-top:4px"><div style="height:100%;min-width:2px;width:${c.m / cars[2].m * 100}%;background:${c.c}"></div></div></div>`).join('');
+</script></body></html>

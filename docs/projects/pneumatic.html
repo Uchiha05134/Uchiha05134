@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Servo-Pneumatic Position Control - Ahmed Shakeel</title>
+<meta name="description" content="Live simulation of a servo-pneumatic piston with PI position control. Command positions, push the piston and change gains. Mechatronics project by Ahmed Shakeel."><meta name="claude:search" content="Live simulation of a servo-pneumatic piston with PI position control. Command positions, push the piston and change gains. Mechatronics project by Ahmed Shakeel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231d1f21'/%3E%3Cpath d='M9 26V14l11-6 5 6' fill='none' stroke='%23e2621b' stroke-width='4'/%3E%3Ccircle cx='25' cy='15' r='3' fill='%23ffffff'/%3E%3C/svg%3E"><link rel="stylesheet" href="../assets/style.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three.min.js"}}</script>
+</head><body>
+<nav class="nav"><div class="w"><a href="../index.html">Ahmed Shakeel</a><a href="../index.html#projects">Projects</a><a href="../index.html#experience">Experience</a><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a></div></nav>
+<header class="top"><div class="w"><div><h1>Servo-Pneumatic Position Control</h1><p>Nonlinear modelling and PI control of a pneumatic cylinder, tested on a physical rig.</p></div><dl class="spec"><div><dt>Course</dt><dd>Design and Control of Mechatronic Systems</dd></div><div><dt>Team</dt><dd>4 people</dd></div><div><dt>Tools</dt><dd>Simulink, MATLAB</dd></div></dl></div></header>
+<main><section class="lab"><div class="w">
+<div class="bench"><div><div class="view"><canvas id="t" style="touch-action:none"></canvas></div><div class="view" style="margin-top:14px"><canvas id="c"></canvas><div class="key"><span><i style="background:#1f5a96"></i>Piston position</span><span><i style="background:#c8470f"></i>Command</span></div></div></div>
+<div class="panel"><h3>Piston position</h3><div class="row" id="pre" style="margin-bottom:16px"><button>140 mm</button><button class="on">160 mm</button><button>180 mm</button></div><div id="s"></div><div class="row"><button class="go" id="push">Push the piston</button><button id="reset">Reset gains</button></div></div></div>
+<div class="read"><div><b id="p1"></b><span>left chamber pressure</span></div><div><b id="p2"></b><span>right chamber pressure</span></div><div><b id="fl"></b><span>air flow into the active chamber</span></div><div><b id="er"></b><span>position error</span></div></div></div></section>
+<div class="w body">
+<div class="two"><div><h2>Modelling</h2><p>Flow through a valve follows one equation while the pressure ratio stays above 0.528, and another below it, where the flow chokes. The chamber volumes change as the piston moves, so the same valve opening has a different effect at each end of the stroke.</p><p>The controller's output is a pressure difference. Its sign picks which of the two valves opens, so only one chamber is driven at a time.</p></div>
+<div><h2>Results</h2><ul><li>The piston tracked commands to 140, 160 and 180 mm on the physical rig. Its travel runs from 110 to 230 mm.</li><li>Final gains were Kp = 0.1932 and Ki = 0.01.</li><li>We dropped the derivative term. It caused pressure spikes that could have damaged the rig, and PI already met the requirement.</li></ul></div></div>
+<figure><img src="../assets/img/pneumatic_rig.jpg" alt="Servo-pneumatic rig: a horizontal cylinder with blue air lines, valves and three pressure gauges" loading="lazy"><figcaption>The rig in the mechatronics lab.</figcaption></figure>
+<div class="two"><div><h2>Team and files</h2><p>Design and Control of Mechatronic Systems, GIK Institute. Group: Muhammad Ahmad Adil Khan, Muhammad Ahmed Shakeel, Muhammad Arsalan Khan and Muhammad Asad Mazhar.</p><div class="row"><a class="btn main" href="https://github.com/Uchiha05134/servo-pneumatic-position-control">Code and files</a><a class="btn" href="https://github.com/Uchiha05134/servo-pneumatic-position-control/blob/main/docs/ME446_Servo_Pneumatic_PI_Control_Report.docx">Full report</a></div></div><div><h2>About the simulation</h2><p>The browser solves the same force balance and chamber equations, with choked and unchoked flow. The gains and travel limits are ours. Bore, moving mass, friction and valve size are assumed values, chosen for this demo, so the timing will differ from the rig.</p></div></div></div></main>
+<div class="next"><div class="w"><a href="tailplane.html">Previous: Tailplane Yaw Control</a><a href="system-id.html">Next: System Identification and PID Tuning</a></div></div>
+<footer><div class="w"><a href="https://github.com/Uchiha05134">GitHub</a><a href="https://www.linkedin.com/in/ahmed-shakeel-/">LinkedIn</a><a href="../index.html#projects">All projects</a></div></footer>
+<script type="module">
+
+import {$, sliders, chart, canvas, C} from '../assets/lib.js';
+const PA = 101325, PS = 6e5, RT = 287 * 293, A = 4.9e-4, M = .9, BV = 4500, Cr = .528, CdA = 1.6e-7;
+let x = .125, u = 0, P1 = 2.5e5, P2 = 2.5e5, I = 0, t = 0, kick = 0, choked = false, hist = [];
+const v = sliders($('#s'), [['ref', 'Commanded position', 110, 230, 1, 160, ' mm'], ['kp', 'Proportional gain', 0, .6, .0001, .1932], ['ki', 'Integral gain', 0, .3, .005, .01]], (v, id) => { if (id === 'ref') mark(); });
+const flow = (up, dn) => { const r = dn / up, psi = r <= Cr ? .6847 : Math.sqrt(Math.max(0, 7 * (r ** (2/1.4) - r ** (2.4/1.4)))); return [CdA * up / Math.sqrt(RT) * psi * 9, r <= Cr]; };
+function step(dt) {
+  const e = v.ref - x * 1000; I = Math.max(-60, Math.min(60, I + e * dt)); const out = v.kp * e + v.ki * I; // bar of pressure difference
+  const g = [Math.max(0, out), Math.max(0, -out)].map(b => Math.min(PS, 2.5e5 + b * 1e5)); let on = [false, false];
+  const m = [P1, P2].map((P, i) => { const d = g[i] - P, k = Math.max(-1, Math.min(1, d / 2e4)), [q, c] = d > 0 ? flow(PS, P) : flow(P, PA); on[i] = c && Math.abs(k) > .02; return q * k; });
+  choked = on[out >= 0 ? 0 : 1]; const V1 = A * (x - .08), V2 = A * (.26 - x);
+  P1 += (RT * m[0] - P1 * A * u) / V1 * dt; P2 += (RT * m[1] + P2 * A * u) / V2 * dt;
+  u += ((P1 - P2) * A - BV * u + kick) / M * dt; x += u * dt; if (x < .11) { x = .11; u = 0; } if (x > .23) { x = .23; u = 0; } t += dt;
+}
+const rig = canvas($('#t'), .3, (g, w, h) => {
+  const s = (w - 60) / .3, X = m => 20 + (m - .07) * s, y = h * .28, H = h * .42, col = P => `rgba(31,90,150,${Math.min(.85, (P - PA) / 5e5)})`;
+  g.fillStyle = col(P1); g.fillRect(X(.08), y, X(x) - X(.08), H); g.fillStyle = col(P2); g.fillRect(X(x), y, X(.26) - X(x), H);
+  g.strokeStyle = C.ink; g.lineWidth = 4; g.strokeRect(X(.08), y, X(.26) - X(.08), H); g.fillStyle = '#8d99a6'; g.fillRect(X(x), y + H * .42, X(.26) - X(x) + 40, H * .16); g.fillStyle = C.ink; g.fillRect(X(x) - 9, y + 2, 18, H - 4);
+  const r = X(v.ref / 1000); g.strokeStyle = C.mark; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(r, y - 16); g.lineTo(r, y + H + 14); g.stroke(); g.setLineDash([]); g.fillStyle = C.mark; g.beginPath(); g.moveTo(r - 11, y - 28); g.lineTo(r + 11, y - 28); g.lineTo(r, y - 12); g.fill();
+  g.font = '14px Barlow,sans-serif'; g.fillStyle = C.ink; g.textAlign = 'center'; for (const m of w < 520 ? [110, 170, 230] : [110, 140, 170, 200, 230]) g.fillText(m, X(m / 1000), y + H + 34); g.textAlign = 'left'; g.fillText('mm', X(.23) + 18, y + H + 34);
+});
+const plot = chart($('#c'), .36, () => ({x: [Math.max(0, t - 12), Math.max(12, t)], y: [105, 235], xl: 'Time (s)', yl: 'Position (mm)', lines: [{p: hist.map(q => [q[0], q[2]]), c: C.mark, w: 1.5, dash: [7, 5]}, {p: hist, c: C.main}]}));
+const B = [...$('#pre').children], mark = () => B.forEach(b => b.classList.toggle('on', parseInt(b.textContent) === v.ref)); B.forEach(b => b.onclick = () => { v.set({ref: parseInt(b.textContent)}); mark(); });
+$('#push').onclick = () => { kick = 420; setTimeout(() => kick = 0, 350); }; $('#reset').onclick = () => { I = 0; v.set({kp: .1932, ki: .01}); };
+const cv = $('#t'); let hold = false; const set = e => { const b = cv.getBoundingClientRect(), m = ((e.clientX - b.left - 20) / ((b.width - 60) / .3) + .07) * 1000; v.set({ref: Math.round(Math.max(110, Math.min(230, m)))}); mark(); };
+cv.onpointerdown = e => { hold = true; cv.setPointerCapture(e.pointerId); set(e); }; cv.onpointermove = e => hold && set(e); cv.onpointerup = cv.onpointercancel = () => hold = false;
+for (let i = 0; i < 2.5e4; i++) { step(1e-4); if (i % 300 === 0) hist.push([t, x * 1000, v.ref]); }
+let last = 0, txt = 0; const go = T => { const dt = Math.min(.04, (T - last) / 1000 || 0); last = T; for (let i = 0; i < dt / 1e-4; i++) step(1e-4); hist.push([t, x * 1000, v.ref]); while (hist[0][0] < t - 12.2) hist.shift(); rig(); plot();
+  if (T - txt > 120) { txt = T; const e = v.ref - x * 1000; $('#p1').textContent = (P1 / 1e5).toFixed(2) + ' bar'; $('#p2').textContent = (P2 / 1e5).toFixed(2) + ' bar'; $('#fl').textContent = Math.abs(e) < .3 && Math.abs(u) < .001 ? 'Holding' : choked ? 'Choked' : 'Unchoked'; $('#er').textContent = e.toFixed(1) + ' mm'; } requestAnimationFrame(go); }; requestAnimationFrame(go);
+</script></body></html>
