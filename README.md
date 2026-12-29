@@ -12,7 +12,7 @@ Each project page has an interactive simulation, with the code linked where it i
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="https://uchiha05134.github.io/Uchiha05134/projects/pendulum.html"><img src="images/pendulum.jpg" alt="Rotary Inverted Pendulum"></a><br><b><a href="https://uchiha05134.github.io/Uchiha05134/projects/pendulum.html">Rotary Inverted Pendulum</a></b><br>A Furuta pendulum rig that balances itself upright. Built with Emily Sanders on the open-source <a href="https://github.com/ferrolho/rotary-inverted-pendulum">ferrolho</a> design.</td>
+<td width="50%" valign="top"><a href="https://uchiha05134.github.io/Uchiha05134/projects/pendulum.html"><img src="images/pendulum.jpg" alt="Rotary Inverted Pendulum"></a><br><b><a href="https://uchiha05134.github.io/Uchiha05134/projects/pendulum.html">Rotary Inverted Pendulum</a></b><br>A Furuta pendulum rig that balances itself upright. Built by a team of two on the open-source <a href="https://github.com/ferrolho/rotary-inverted-pendulum">ferrolho</a> design.</td>
 <td width="50%" valign="top"><a href="https://uchiha05134.github.io/Uchiha05134/projects/quadrotor.html"><img src="images/quadrotor.jpg" alt="Quadrotor: PID vs Reinforcement Learning"></a><br><b><a href="https://uchiha05134.github.io/Uchiha05134/projects/quadrotor.html">Quadrotor: PID vs Reinforcement Learning</a></b><br>Two controllers for the same simulated drone, compared when the model is wrong.</td>
 </tr>
 <tr>
